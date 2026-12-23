@@ -1484,6 +1484,37 @@ function openRules() {
   document.getElementById('mrulesText').innerHTML = document.getElementById('rules').innerHTML.replace(/<summary>.*?<\/summary>/, '<h2>Правила</h2>')
   document.getElementById('mrules').style.display = 'block'
 }
+// сводка обновлений: новое обновление добавляй в начало списка
+const NEWS = [
+  { date: '23 декабря 2026', parts: [
+    ['🆕 Новое', [
+      '🦠 Паразит получил «Укус»: раз за партию вместо хода заражает соседнего врага, в том числе по диагонали',
+      '❄️ У замороженной фигуры перезарядка и сон не идут, пока она не разморозится',
+      '⏭ Если ходить нечем, ход пропускается',
+    ]],
+    ['⚖️ Баланс', ['🦠 Паразит стоит 4 очка вместо 2']],
+    ['✨ Удобство', [
+      'На одном устройстве доска переворачивается сразу',
+      'Можно вставить всю ссылку в поле «код друга»',
+      'Если друг отключился, есть кнопка «В меню»',
+    ]],
+    ['🛠 Исправления', [
+      'Закрыты читы в онлайн-игре',
+      'Свернул игру и вернулся: связь больше не ломается',
+      'Берсерк после взятия стоит на новой клетке',
+    ]],
+  ] },
+]
+function openNews() {
+  let h = '<h2>Что нового</h2>'
+  for (const n of NEWS) {
+    h += '<h3>Обновление ' + n.date + '</h3>'
+    for (const [title, list] of n.parts) h += '<p><b>' + title + '</b></p><ul><li>' + list.join('</li><li>') + '</li></ul>'
+  }
+  document.getElementById('mrulesText').innerHTML = h
+  document.getElementById('mrules').style.display = 'block'
+  document.getElementById('mrules').scrollTop = 0
+}
 function closeRules() { document.getElementById('mrules').style.display = 'none' }
 
 function pieceHtml(p, ply) {
@@ -1603,7 +1634,8 @@ function renderPanel() {
       '<div class="lbl">или подключиться по коду</div>' +
       '<div class="join"><input id="code" placeholder="код друга" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button class="gold" onclick="join(document.getElementById(\'code\').value)">Войти</button></div>' +
       '<button class="blue" onclick="local()">👥 Играть на одном устройстве</button>' +
-      '<button class="ghost" onclick="openRules()">📖 Правила и фигуры</button>'
+      '<button class="ghost" onclick="openRules()">📖 Правила и фигуры</button>' +
+      '<button class="ghost" onclick="openNews()">📰 Что нового</button>'
     return
   }
 
