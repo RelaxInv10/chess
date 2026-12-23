@@ -398,6 +398,7 @@
       <span style="background:#ff8c00"></span>выстрел
       <span style="background:#00c8e0"></span>заморозка
       <span style="background:#8a8a8a"></span>воскрешение
+      <span style="background:#64dd17"></span>укус
     </div>
     <div class="box"><details id="rules"></details></div>
   </div>
@@ -688,13 +689,13 @@ const CUST = {
   bers:  { n: 'Берсерк', i: '🪓', v: 6, d: 'конь, после взятия может съесть ещё 1 соседнего врага, потом спит 1 ход. Короля не бьёт' },
   snip:  { n: 'Снайпер', i: '🎯', v: 8, d: 'ходит как король (не бьёт), стреляет по линиям ферзя в первую фигуру, перезарядка 2 хода. Короля не бьёт' },
   kami:  { n: 'Пешка-камикадзе', i: '💣', v: 2, pawn: 1, d: 'пешка. Когда её съедают, взрывается: гибнет всё в радиусе 1 клетки, и свои, и тот, кто съел. Короли выживают. Противник видит обычную пешку, пока не съест её' },
-  para:  { n: 'Пешка-паразит', i: '🦠', v: 2, pawn: 1, d: 'пешка. Кто её съест, умрёт через 3 своих хода, даже король. Выстрел снайпера не заражает. Противник видит обычную пешку, пока не съест её' },
+  para:  { n: 'Пешка-паразит', i: '🦠', v: 4, pawn: 1, d: 'пешка. Кто её съест, умрёт через 3 своих хода, даже король. Один раз за партию вместо хода может укусить соседнего врага (и по диагонали) и заразить его так же. Выстрел снайпера не заражает. Противник видит обычную пешку, пока не съест её или не будет укушен' },
   jest:  { n: 'Пешка-шут', i: '🤡', v: 2, pawn: 1, d: 'пешка. Когда её пытаются съесть, крутится рулетка 50 на 50: либо атакующий исчезает (даже король), а шут остаётся, либо шута съедают. Берсерк после него цепочку не продолжает. Противник видит обычную пешку, пока не крутнётся рулетка' },
   cham:  { n: 'Хамелеон', i: '🦎', v: 4, d: 'ходит как слон + всегда может шагнуть на 1 клетку вперёд, если она пустая' },
   pal:   { n: 'Паладин', i: '🛡️', v: 6, d: 'ходит как ферзь, но не дальше 2 клеток. Есть щит: первый удар только ломает щит, ударивший остаётся на месте. Можно поставить на короля: тогда это обычный король со щитом' },
   drag:  { n: 'Дракон', i: '🐉', v: 6, d: 'ходит по горизонтали и вертикали на 1-3 клетки, по диагонали на 1-2, перелетает через фигуры' },
   necro: { n: 'Некромант', i: '💀', v: 4, d: 'ходит как король. 2 раза за игру вместо хода поднимает свою съеденную пешку, коня или слона на пустую клетку рядом (только на своей половине)' },
-  ice:   { n: 'Ледяной маг', i: '❄️', v: 6, d: 'ходит и бьёт как слон. Вместо хода может заморозить вражескую фигуру в радиусе 2 клеток на 1 ход, даже короля. Перезарядка 2 хода' },
+  ice:   { n: 'Ледяной маг', i: '❄️', v: 6, d: 'ходит и бьёт как слон. Вместо хода может заморозить вражескую фигуру в радиусе 2 клеток на 1 ход, даже короля. Перезарядка 2 хода. У замороженного перезарядка и сон не идут' },
   gamb:  { n: 'Картежник', i: '🃏', v: 6, d: 'ходит как король. В начале получает 5 случайных карты из колоды (2 коня, 2 слона, 2 ладьи, ферзь). Каждую карту можно сыграть 1 раз: сходить как эта фигура. Свои карты видишь только ты' },
 }
 // бюджет очков на необычные фигуры (цена = cost, а если его нет, то v)
@@ -730,6 +731,7 @@ function newPiece(t, c) {
   if (t == 'evo') p.st = 0
   if (t == 'wolf') p.ch = 2
   if (t == 'necro') p.ch = 2
+  if (t == 'para') p.ch = 1
   if (t == 'bers') p.sl = -1
   if (t == 'snip' || t == 'ice') p.rl = -1
   if (t == 'pal') p.hp = 2
@@ -764,7 +766,7 @@ function initBoard() {
 }
 
 // ===== правила =====
-// k: m - ход/взятие, wq - оборотень ферзём, sw - обмен мага, sh - выстрел, fz - заморозка, rv - воскрешение
+// k: m - ход/взятие, wq - оборотень ферзём, sw - обмен мага, sh - выстрел, fz - заморозка, rv - воскрешение, bt - укус паразита
 function moves(S, r, c) {
   const B = S.B, p = B[r][c], res = []
   if (p.fz != null && S.ply <= p.fz) return res // заморожен
@@ -806,6 +808,8 @@ function moves(S, r, c) {
   if (t == 'b') slide(BD, 'm')
   if (t == 'n') jump(N)
   if (t == 'p' || t == 'kami' || t == 'para' || t == 'jest') pawn()
+  if (t == 'para' && p.ch > 0) // укус: соседняя вражеская фигура, ещё не заражённая
+    for (const [dr, dc] of K) if (enemy(r + dr, c + dc) && B[r + dr][c + dc].inf == null) add(r + dr, c + dc, 'bt')
   if (t == 'cent') { slide(RD, 'm'); jump(N) }
   if (t == 'evo') {
     if (p.st == 0) pawn()
@@ -917,9 +921,18 @@ function apply(S, a) {
     damage(S, r2, c2)
     p.rl = S.ply + 4
   } else if (a.k == 'fz') {
-    B[r2][c2].fz = S.ply + 1
+    const q = B[r2][c2]
+    q.fz = S.ply + 1
+    // пока фигура заморожена, отсчёт не идёт: сдвигаем перезарядку и сон на пропущенный ход
+    if (q.rl > S.ply) q.rl += 2
+    if (q.sl > S.ply) q.sl += 2
     S.fx.push({ t: 'freeze', s: a.t })
     p.rl = S.ply + 4
+  } else if (a.k == 'bt') {
+    B[r2][c2].inf = S.ply + 5 // враг умрёт после 3 своих ходов
+    p.ch--
+    p.seen = 1
+    S.fx.push({ t: 'virus', s: a.t })
   } else if (a.k == 'rv') {
     const t = a.pr || 'p'
     B[r2][c2] = newPiece(t, p.c)
@@ -980,15 +993,15 @@ let ban // ban.w - какую фигуру запретили белым
 let sel = null, opts = [], abil = null, warn = ''
 let sec, hashOf, revealed
 var chain = null
-const isAbil = k => k == 'rv' || k == 'fz' || k[0] == 'c' // способности и карты, включаются кнопкой
+const isAbil = k => k == 'rv' || k == 'fz' || k == 'bt' || k[0] == 'c' // способности и карты, включаются кнопкой
 let peer = null, conn = null, myCode = '', gone = false // gone - друг отключился
 let hist = [], view = null          // история ходов и какой ход сейчас смотрим
 let side = 'w', flipT = null        // на одном устройстве: чьи фигуры снизу
 let peek = false                    // показать свои скрытые пешки на одном устройстве
-let FLIP_DELAY = 1000
+let FLIP_DELAY = 0
 
 const isFlipped = () => (mode == 'local' ? side : me) == 'b'
-const disguised = p => p.t == 'kami' || p.t == 'para' || (p.t == 'jest' && !p.seen) || (p.t == 'evo' && p.st == 0)
+const disguised = p => p.t == 'kami' || ((p.t == 'para' || p.t == 'jest') && !p.seen) || (p.t == 'evo' && p.st == 0)
 const viewer = () => mode != 'local' ? me : (peek ? side : null)
 const isHidden = p => disguised(p) && p.c != viewer()
 
@@ -1334,7 +1347,7 @@ let SPIN_MS = 2600, SPIN_HOLD = 1400
 // показать сделанный ход; если крутится рулетка, доска ждёт её результат
 function present(fx, after) {
   const e = fx.find(x => x.t == 'spin')
-  if (!e) { render(); playFx(fx); if (after) after(); return }
+  if (!e) { render(); if (after) after(); playFx(fx); return }
   spin = { fx: fx.filter(x => x.t != 'spin'), after: after, win: e.win }
   render()
   const el = document.getElementById('spin')
@@ -1372,8 +1385,8 @@ function endSpin() {
   const s0 = spin
   cancelSpin()
   render()
-  playFx(s0.fx)
   if (s0.after) s0.after()
+  playFx(s0.fx)
 }
 
 function endChain() { if (chain) commit(chain) }
@@ -1478,9 +1491,10 @@ function pieceHtml(p, ply) {
   h = '<div class="pi" style="background-image:url(\'' + pimg(p.t, p.c) + '\')"></div>'
   if (p.t == 'evo') br = '<img src="' + IMG['w' + EVO_T[p.st]] + '" style="width:1.2em;vertical-align:middle">'
   if (p.t == 'wolf' || p.t == 'necro') br = p.ch
+  if (p.t == 'para' && p.ch > 0) br = '🦷'
   if (p.hp != null) br = p.hp > 1 ? '🛡' : '💔'
   if (p.t == 'gamb') br = '🃏' + p.cards.filter(Boolean).length
-  if ((p.t == 'snip' || p.t == 'ice') && ply <= p.rl) br = '⏳' + (Math.floor((p.rl - ply) / 2) + 1)
+  if ((p.t == 'snip' || p.t == 'ice') && ply <= p.rl) br = '⏳' + (Math.floor((p.rl - ply) / 2) + (p.fz != null && ply <= p.fz ? 0 : 1))
   if (p.t == 'bers' && ply <= p.sl) tl += '💤'
   if (p.fz != null && ply <= p.fz) tl += '🧊'
   if (p.inf != null) tl += '🦠' + (Math.floor((p.inf - ply) / 2) + 1)
@@ -1489,7 +1503,7 @@ function pieceHtml(p, ply) {
   return h
 }
 
-const COL = { m: '#2e9e3e', x: '#d22', wq: '#9b3dd6', sw: '#1e7be0', sh: '#ff8c00', fz: '#00c8e0', rv: '#8a8a8a' }
+const COL = { bt: '#64dd17', m: '#2e9e3e', x: '#d22', wq: '#9b3dd6', sw: '#1e7be0', sh: '#ff8c00', fz: '#00c8e0', rv: '#8a8a8a' }
 
 function render() {
   const el = document.getElementById('board')
@@ -1717,7 +1731,7 @@ function renderPanel() {
           if (done.includes(cd)) continue
           done.push(cd)
         }
-        let lab = k == 'rv' ? '💀 Воскресить' : k == 'fz' ? '❄️ Заморозить' : 'Сыграть ' + icon(p.cards[+k[1]], 'w', 18) + ' ' + STDN[p.cards[+k[1]]]
+        let lab = k == 'bt' ? '🦠 Укусить' : k == 'rv' ? '💀 Воскресить' : k == 'fz' ? '❄️ Заморозить' : 'Сыграть ' + icon(p.cards[+k[1]], 'w', 18) + ' ' + STDN[p.cards[+k[1]]]
         h += '<button class="' + (abil == k ? 'on' : '') + '" onclick="toggleAbil(\'' + k + '\')">' + lab + '</button>'
       }
     }
@@ -1833,7 +1847,7 @@ function sha256(ascii) {
 }
 
 function rulesHtml() {
-  let h = '<summary>Правила</summary><p>Победа = съесть короля (шаха и мата нет, под удар ходить можно). Рокировки и взятия на проходе нет.</p>' +
+  let h = '<summary>Правила</summary><p>Победа = съесть короля (шаха и мата нет, под удар ходить можно). Рокировки и взятия на проходе нет. Если ходить нечем, ход пропускается.</p>' +
     '<p><b>Перед партией:</b> каждый запрещает сопернику 1 фигуру (превратиться в неё пешкой тоже нельзя). Потом каждый набирает необычные фигуры на ' + BUDGET + ' очков, одинаковые брать нельзя.</p>'
   for (const t in CUST) h += '<p>' + icon(t, 'w', 26) + ' <b>' + CUST[t].n + '</b> (' + cost(t) + ' очк.) - ' + CUST[t].d + '</p>'
   h += '<p class="small">Пешка (любая) на последней линии: ферзь, ладья, слон, конь или одна из 2 случайных необычных фигур. ' +
