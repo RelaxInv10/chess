@@ -2,6 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<!-- страница может подключаться только к серверу PeerJS и не грузит ничего со стороны -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -951,6 +954,16 @@ function apply(S, a) {
     }
   }
   S.last = [a.f, a.t].concat(a.ch || [])
+  S.skip = null
+  endTurn(S)
+  // всё заморожено, спит или заперто: ход переходит обратно, иначе партия зависнет
+  for (let n = 0; n < 6 && !S.win && !canAct(S); n++) { S.skip = S.turn; endTurn(S) }
+}
+
+const canAct = S => S.B.some((row, i) => row.some((p, j) => p && p.c == S.turn && moves(S, i, j).length > 0))
+
+function endTurn(S) {
+  const B = S.B
   S.ply++
   S.turn = other(S.turn)
   // паразит добивает заражённых
@@ -968,7 +981,7 @@ let sel = null, opts = [], abil = null, warn = ''
 let sec, hashOf, revealed
 var chain = null
 const isAbil = k => k == 'rv' || k == 'fz' || k[0] == 'c' // способности и карты, включаются кнопкой
-let peer = null, conn = null, myCode = ''
+let peer = null, conn = null, myCode = '', gone = false // gone - друг отключился
 let hist = [], view = null          // история ходов и какой ход сейчас смотрим
 let side = 'w', flipT = null        // на одном устройстве: чьи фигуры снизу
 let peek = false                    // показать свои скрытые пешки на одном устройстве
@@ -1026,11 +1039,22 @@ function send(m) { if (conn && conn.open) conn.send(m) }
 // ===== проверка того, что прислал друг =====
 const isSq = x => Array.isArray(x) && x.length == 2 && x.every(n => Number.isInteger(n) && n >= 0 && n < 8)
 
+// тип должен быть строкой: массив ['drag'] проходил проверки и обходил запрет на дубли
+const isPiece = t => typeof t == 'string' && CUST.hasOwnProperty(t)
+
+// из чего можно выбрать при превращении пешки: у обоих игроков список одинаковый
+function promoList(S, col, to) {
+  const R = { rs: (S.rs ^ Math.imul(S.ply + 1, 0x9E3779B1) ^ (to[0] * 8 + to[1])) | 0 }
+  const pool = PROMO_CUST.filter(t => t != ban[col]), res = ['q', 'r', 'b', 'n']
+  for (let i = 0; i < 2; i++) res.push(pool.splice(Math.floor(rnd(R) * pool.length), 1)[0])
+  return res
+}
+
 function picksOk(list, col) {
   if (!Array.isArray(list) || list.length < 1 || list.length > 14) return false
   const seen = []
   for (const x of list) {
-    if (!x || !CUST.hasOwnProperty(x.t) || !isSq([x.r, x.c])) return false
+    if (!x || !isPiece(x.t) || !isSq([x.r, x.c])) return false
     if (x.t == ban[col]) return false
     const p = S.B[x.r][x.c]
     if (!p || p.c != col || (p.t == 'k' && x.t != 'pal')) return false
@@ -1042,7 +1066,7 @@ function picksOk(list, col) {
 }
 
 function moveOk(a, col) {
-  if (!a || !isSq(a.f) || !isSq(a.t) || S.win || S.turn != col) return false
+  if (!a || typeof a.k != 'string' || !isSq(a.f) || !isSq(a.t) || S.win || S.turn != col) return false
   const p = S.B[a.f[0]][a.f[1]], tg = S.B[a.t[0]][a.t[1]]
   if (!p || p.c != col) return false
   // такой ход должен быть среди разрешённых
@@ -1062,7 +1086,7 @@ function moveOk(a, col) {
   if (a.k == 'rv') {
     const t = a.pr || 'p'
     if (!REV.includes(t) || !S.lost[col].find(x => x.t == t)) return false
-  } else if (a.pr != null && (a.pr == ban[col] || !['q', 'r', 'b', 'n'].concat(PROMO_CUST).includes(a.pr))) return false
+  } else if (a.pr != null && !promoList(S, col, a.t).includes(a.pr)) return false
   return true
 }
 
@@ -1098,7 +1122,7 @@ function onMsg(m) {
     const opp = other(me)
     if (!m) return
     if (m.type == 'ban' && phase == 'ban' && !ban[me]) {
-      if (!CUST.hasOwnProperty(m.t)) return cheat()
+      if (!isPiece(m.t)) return cheat()
       ban[me] = m.t
       endBan()
     }
@@ -1117,13 +1141,14 @@ function onMsg(m) {
       const a = m.a
       if (!moveOk(a, opp)) return cheat()
       endSpin()
+      warn = ''
       apply(S, { f: a.f, t: a.t, k: a.k, ch: a.ch || [], pr: a.pr })
       snap()
       view = null // противник походил - возвращаемся к текущей позиции
       sel = null; opts = []
       present(S.fx.splice(0))
     }
-    if (m.type == 'new') newGame()
+    if (m.type == 'new' && phase == 'play' && S.win) newGame() // посреди партии сбросить нельзя
   } catch (e) { cheat() }
 }
 
@@ -1131,6 +1156,9 @@ function onMsg(m) {
 function toMenu() {
   const p = peer
   peer = null; conn = null; mode = null; myCode = ''; phase = 'menu'
+  gone = false; sel = null; opts = []; chain = null; abil = null; pend = null; view = null; warn = ''
+  clearTimeout(flipT); cancelSpin()
+  document.getElementById('promo').style.display = 'none'
   if (p) p.destroy()
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   render()
@@ -1142,19 +1170,29 @@ document.addEventListener('visibilitychange', () => {
 
 function bind() {
   const c0 = conn
-  conn.on('open', () => newGame())
-  conn.on('data', onMsg)
-  conn.on('close', () => { if (conn === c0) status('Друг отключился 😢') })
+  // события старого, уже заменённого соединения игнорируем
+  c0.on('open', () => { if (conn === c0) newGame() })
+  c0.on('data', m => { if (conn === c0) onMsg(m) })
+  c0.on('close', () => { if (conn === c0) lost() })
+  c0.on('error', () => { if (conn === c0) lost() })
+}
+
+function lost() {
+  if (mode == 'host' && phase == 'connect') conn = null // игра не началась: ждём заново
+  else gone = true
+  render()
 }
 
 function host() {
-  mode = 'host'; me = 'w'; phase = 'connect'
+  mode = 'host'; me = 'w'; phase = 'connect'; gone = false
   peer = new Peer()
   peer.on('open', id => { myCode = id; render() })
   const p0 = peer
   p0.on('disconnected', () => { if (!p0.destroyed) p0.reconnect() })
   peer.on('connection', c => {
-    if (conn) { c.close(); return }
+    // занято, только если игра уже идёт: зависшее соединение заменяем новым
+    if (phase != 'connect' || (conn && conn.open)) { c.close(); return }
+    if (conn) conn.close()
     conn = c; bind()
   })
   peer.on('error', e => status('Ошибка: ' + e.type))
@@ -1162,11 +1200,12 @@ function host() {
 }
 
 function join(id) {
-  id = id.trim()
+  id = id.trim().split('#').pop() // можно вставить и всю ссылку
   if (!id) return
-  mode = 'guest'; me = 'b'; phase = 'connect'
+  mode = 'guest'; me = 'b'; phase = 'connect'; gone = false
   peer = new Peer()
-  peer.on('open', () => { conn = peer.connect(id, { reliable: true }); bind() })
+  // open приходит и после переподключения к серверу: второй раз не подключаемся
+  peer.on('open', () => { if (conn) return; conn = peer.connect(id, { reliable: true }); bind() })
   peer.on('error', e => status('Ошибка: ' + e.type))
   render()
 }
@@ -1180,7 +1219,7 @@ function clickSq(r, c) {
   if (phase == 'setup') return clickSetup(r, c)
   if (phase != 'play') return
   if (view != null) return goHist(hist.length - 1)
-  if (spin || S.win || !myTurn()) return
+  if (gone || spin || S.win || !myTurn()) return
   if (mode == 'local' && side != S.turn) return // ждём, пока доска повернётся
   if (document.getElementById('promo').style.display == 'flex') return
 
@@ -1256,8 +1295,7 @@ function chainTargets(chain0) {
 
 function askPromo(a) {
   const col = S.B[a.f[0]][a.f[1]].c // запрещённую фигуру не предлагаем
-  const cust = PROMO_CUST.filter(t => t != ban[col]).sort(() => Math.random() - .5).slice(0, 2)
-  askPick(a, ['q', 'r', 'b', 'n'].concat(cust), 'Пешка дошла! Во что превратить?')
+  askPick(a, promoList(S, col, a.t), 'Пешка дошла! Во что превратить?')
 }
 
 // окно выбора фигуры (превращение пешки, воскрешение)
@@ -1405,11 +1443,13 @@ function setReady() {
 }
 
 function again() {
+  if (gone) return toMenu()
   if (mode != 'local') send({ type: 'new' })
   newGame()
 }
 
 // ===== отрисовка =====
+const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';')
 function status(t) { document.getElementById('status').textContent = t; document.getElementById('mstat').textContent = t }
 
 function showMenu() {
@@ -1465,6 +1505,11 @@ function render() {
     for (const x of picks[setupColor]) B[x.r][x.c] = place(B[x.r][x.c], x.t, setupColor)
   }
   const ct = chain ? chainTargets() : []
+  if (chain) { // первое взятие уже сделано: показываем берсерка на новой клетке
+    B = B.map(row => row.slice())
+    B[chain.t[0]][chain.t[1]] = B[chain.f[0]][chain.f[1]]
+    B[chain.f[0]][chain.f[1]] = null
+  }
 
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
     const r = flip ? 7 - i : i, c = flip ? 7 - j : j
@@ -1553,10 +1598,10 @@ function renderPanel() {
     if (mode == 'host') {
       status(myCode ? 'Ждём друга...' : 'Подключаемся к PeerJS...')
       if (myCode) {
-        h = '<div class="lbl">Код игры</div><div class="code">' + myCode + '</div><button class="gold" onclick="navigator.clipboard.writeText(\'' + myCode + '\')">📋 Копировать код</button>'
+        h = '<div class="lbl">Код игры</div><div class="code">' + esc(myCode) + '</div><button class="gold" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent)">📋 Копировать код</button>'
         if (location.protocol != 'file:') {
           const link = location.href.split('#')[0] + '#' + myCode
-          h += '<div class="lbl">или ссылка</div><div class="code">' + link + '</div><button class="gold" onclick="navigator.clipboard.writeText(\'' + link + '\')">🔗 Копировать ссылку</button>'
+          h += '<div class="lbl">или ссылка</div><div class="code">' + esc(link) + '</div><button class="gold" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent)">🔗 Копировать ссылку</button>'
         } else h += '<p class="small">Файл открыт с компа, поэтому отправь другу этот же файл и код. Он откроет файл, вставит код и нажмёт «Войти».</p>'
       }
       h += '<p class="small">Ты играешь белыми</p>'
@@ -1564,7 +1609,14 @@ function renderPanel() {
       status('Подключаемся к другу...')
       h = '<p class="small">Ты играешь чёрными</p>'
     }
+    if (gone) status('Не удалось подключиться 😢')
     M.innerHTML = h + '<button class="ghost" onclick="toMenu()">← Назад</button>'
+    return
+  }
+
+  if (gone) {
+    status('Друг отключился 😢')
+    P.innerHTML = '<div class="box"><p>Партию продолжить нельзя.</p><button onclick="toMenu()">← В меню</button></div>'
     return
   }
 
@@ -1641,6 +1693,7 @@ function renderPanel() {
     let t = 'Ход: ' + name[S.turn]
     if (mode != 'local') t += S.turn == me ? ' (ты)' : ' (друг)'
     status(t)
+    if (S.skip) h += '<p>⏭ ' + name[S.skip] + ' не могли ходить, ход пропущен</p>'
     if (chain) h += '<p>🪓 Берсерк в ярости! Можешь съесть ещё одного соседнего врага</p><button onclick="endChain()">Не есть</button>'
     if (sel) {
       const p = S.B[sel[0]][sel[1]]
