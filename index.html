@@ -39,7 +39,7 @@
   .cu.w { background: #fafafa; border: 3px solid #555; }
   .cu.b { background: #3a3a3a; border: 3px solid #ccc; }
   .bd { position: absolute; font-size: calc(var(--s) * .22); background: #000b; color: #fff; border-radius: 6px; padding: 0 3px; pointer-events: none; line-height: 1.3; }
-  .br { right: 1px; bottom: 1px; } .tl { left: 1px; top: 1px; }
+  .br { right: 1px; bottom: 1px; } .tl { left: 1px; top: 1px; } .tp { right: 1px; top: 1px; }
   .dot::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: var(--c); opacity: .75; pointer-events: none; }
   .ring::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; border: 5px solid var(--c); opacity: .75; pointer-events: none; }
   .bar { height: 34px; display: flex; align-items: center; gap: 6px; font-size: 15px; }
@@ -360,6 +360,49 @@
     .grid button img { width: 28px !important; }
     .grid small { font-size: 10px; margin-top: 0; }
   }
+  /* ===== карты ===== */
+  .opt { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .opt input { width: 20px; height: 20px; padding: 0; accent-color: #ffc94d; }
+  .hs-hand { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; perspective: 700px; }
+  .hs { --w: 108px; --rx: 0deg; --ry: 0deg; position: relative; flex: none; width: var(--w); height: calc(var(--w) * 1.52); font-size: calc(var(--w) / 12); transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .15s; user-select: none; -webkit-user-select: none; text-align: center; }
+  .hs-in, .hs-back { position: absolute; inset: 0; border-radius: 1.1em; transform-style: preserve-3d; box-shadow: 0 .8em 1.4em #000a, inset 0 0 0 .12em #fff6, inset 0 0 0 .5em #8a5a14, inset 0 0 0 .66em #ffe08a99; }
+  .hs-in { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 75%, #fff), var(--c) 40%, color-mix(in srgb, var(--c) 45%, #000)); }
+  .hs-art { position: absolute; left: 1.3em; right: 1.3em; top: 1.1em; height: 8.6em; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 40%, #fff), color-mix(in srgb, var(--c) 35%, #0b0910) 75%); border: .28em solid #f2c65a; box-shadow: inset 0 0 1em #000a, 0 .2em .5em #0009; transform: translateZ(1.2em); }
+  .hs-art svg { width: 100%; height: 100%; filter: drop-shadow(0 .25em .2em #0008); }
+  .hs-name { position: absolute; left: .25em; right: .25em; top: 8.9em; padding: .18em 0; font-weight: 900; font-size: 1.04em; white-space: nowrap; color: #fff; text-shadow: 0 .1em .15em #000; background: linear-gradient(180deg, #7a5220, #4a2f0c); border: .12em solid #f2c65a; border-radius: .5em; transform: translateZ(2em); }
+  .hs-text { position: absolute; left: 1em; right: 1em; top: 12.7em; bottom: .9em; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: .5em; padding: .2em; background: #f4e7c5; color: #2a1c08; font-size: .76em; line-height: 1.15; font-weight: 600; transform: translateZ(.6em); }
+  .hs-gem { position: absolute; left: 50%; top: 11.25em; width: 1em; height: 1em; margin-left: -.5em; transform: translateZ(2.6em) rotate(45deg); background: radial-gradient(circle at 35% 35%, #fff, var(--r) 60%); border: .14em solid #6b4a12; }
+  .hs-in::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at var(--mx, 30%) var(--my, 15%), #ffffff55, transparent 45%); transform: translateZ(2.8em); }
+  .hs-back { background: repeating-conic-gradient(from 45deg at 50% 50%, #3b2066 0 15deg, #4d2b84 15deg 30deg); display: flex; align-items: center; justify-content: center; font-size: calc(var(--w) / 12); }
+  .hs-back::after { content: '♛'; width: 2.4em; height: 2.4em; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2em; color: #ffd54a; background: #1c1029; border: .1em solid #f2c65a; box-shadow: 0 0 .8em #ffd54a88; }
+  .hs.live { cursor: pointer; }
+  .hs.live:hover { z-index: 2; transform: translateY(-10px) scale(1.08) rotateX(var(--rx)) rotateY(var(--ry)); }
+  .hs.picked { transform: translateY(-10px) scale(1.08); }
+  .hs.picked .hs-in { box-shadow: 0 0 0 3px #fff, 0 0 1.6em var(--c), 0 0 3em var(--c), inset 0 0 0 .5em #8a5a14; }
+  .hs.off { filter: grayscale(.8) brightness(.65); }
+  .hs-info { font-size: 12px; color: #b9b0d0; text-align: center; margin: 4px 0; }
+  .hs-tip { font-size: 13px; text-align: center; margin: 4px 0; color: #ffe9a8; }
+  .hs-row { text-align: center; }
+  .note { color: #d9c8ff; font-weight: 700; }
+  /* стена и мина на доске */
+  .wallp { position: absolute; inset: 6%; z-index: 1; border-radius: 12%; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 29%, #4a2a18 29% 33%), repeating-linear-gradient(90deg, #a8552f 0 46%, #4a2a18 46% 50%, #c06a3c 50% 96%, #4a2a18 96% 100%); box-shadow: inset 0 3px 0 #ffffff40, inset 0 -4px 0 #0007, 0 4px 6px #0008; }
+  .minep { position: absolute; right: 2px; bottom: 2px; z-index: 1; font-size: calc(var(--s) * .34); pointer-events: none; filter: drop-shadow(0 0 4px #ff5252); }
+  .fx-shield, .fx-rev, .fx-evo, .fx-swap, .fx-freeze { z-index: 2; }
+  /* розыгрыш карты */
+  #cast { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; perspective: 900px; overflow: hidden; cursor: pointer; background: radial-gradient(circle, #0000 10%, #000c); animation: winIn .2s both; }
+  #cast .who { position: relative; z-index: 2; margin-bottom: 18px; font-size: 18px; font-weight: 800; text-shadow: 0 2px 4px #000; }
+  #cast .glow { position: absolute; left: 50%; top: 50%; width: 110vmin; height: 110vmin; margin: -55vmin 0 0 -55vmin; border-radius: 50%; background: repeating-conic-gradient(var(--c) 0 6deg, transparent 6deg 20deg); -webkit-mask: radial-gradient(circle, #000 0%, #0000 65%); mask: radial-gradient(circle, #000 0%, #0000 65%); opacity: .7; animation: turn 6s linear infinite; }
+  #cast .fly { position: relative; z-index: 1; transform-style: preserve-3d; animation: cardplay 1.9s cubic-bezier(.3,.9,.3,1) both; }
+  #cast .fly .hs { --w: min(230px, 60vw, 38vh); transform: none; }
+  #cast .fly .hs-in, #cast .fly .hs-back.rear { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #cast .hs-back.rear { transform: rotateY(180deg); }
+  #cast .fly .hs-in *, #cast .fly .hs-in::after { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #cast .spark { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px var(--c); animation: spark 1s .7s ease-out both; }
+  @keyframes cardplay { 0% { transform: translateY(70vh) rotateY(540deg) rotateZ(-25deg) scale(.35); } 40% { transform: translateY(0) rotateY(0) rotateZ(0) scale(1.08); } 55% { transform: rotateY(-14deg) rotateX(8deg) scale(1); } 76% { transform: rotateY(12deg) rotateX(-6deg) scale(1.02); opacity: 1; } 100% { transform: translateY(-12vh) rotateX(70deg) scale(.1); opacity: 0; } }
+  @keyframes spark { from { transform: translate(0, 0) scale(1.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+  @media (min-width: 1100px) and (min-height: 501px) { .hs { --w: 122px; } }
+  @media (max-width: 700px) { .hs { --w: min(104px, 29vw); } }
+  @media (max-height: 500px) { .hs { --w: 92px; } }
 </style>
 </head>
 <body>
@@ -403,6 +446,7 @@
     <div class="box"><details id="rules"></details></div>
   </div>
 </div>
+<div id="cast"></div>
 <div id="promo"><div><b id="promoTitle"></b><br><br><span id="promoBtns"></span></div></div>
 
 <script>
@@ -765,13 +809,154 @@ function initBoard() {
   return B
 }
 
+// ===== карты (режим включается в меню) =====
+// w - как часто выпадает, r - редкость для камня на карте
+const CARDS = {
+  shield: { n: 'Щит', w: 3, r: '#e8e8e8', c: '#c98a06', d: 'Твоя фигура выдержит один удар' },
+  freeze: { n: 'Мороз', w: 3, r: '#e8e8e8', c: '#1f8fc4', d: 'Замораживает врага на 1 ход. Короля нельзя' },
+  haste:  { n: 'Ускорение', w: 3, r: '#e8e8e8', c: '#c96f10', d: 'Сбрасывает перезарядку или сон твоей фигуры' },
+  scout:  { n: 'Разведка', w: 3, r: '#e8e8e8', c: '#7a55c7', d: 'Раскрывает, кто прячется под пешкой врага' },
+  cure:   { n: 'Антидот', w: 2, r: '#4aa8ff', c: '#3a8f3f', d: 'Снимает с твоей фигуры заражение и заморозку' },
+  wall:   { n: 'Стена', w: 2, r: '#4aa8ff', c: '#9c5530', d: 'Преграда на клетке на 3 хода противника' },
+  mine:   { n: 'Мина', w: 2, r: '#4aa8ff', c: '#b5332f', d: 'Скрытая ловушка на твоей половине. Королю не вредит' },
+  tele:   { n: 'Телепорт', w: 2, r: '#c065ff', c: '#4b36b8', d: 'Переносит твою фигуру по твоей половине. В этот ход короля брать нельзя' },
+  double: { n: 'Двойной ход', w: 1, r: '#ff9d1f', c: '#a87b00', d: 'Два хода подряд. В этот ход короля брать нельзя' },
+}
+const HAND = 3, DRAW_EVERY = 5
+const wallAt = (S, r, c) => S.walls.some(w => w.r == r && w.c == c)
+const emptySq = (S, r, c) => !S.B[r][c] && !wallAt(S, r, c)
+const looksPawn = p => !p.seen && (p.t == 'p' || disguised(p))
+function squares(S, ok) {
+  const res = []
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (ok(S.B[r][c], r, c)) res.push([r, c])
+  return res
+}
+
+// куда сейчас можно сыграть карту (from - уже выбранная фигура для телепорта)
+function cardTargets(S, col, id, from) {
+  const mine = p => p && p.c == col, foe = p => p && p.c != col
+  const home = (p, r, c) => emptySq(S, r, c) && myHalf(r, col)
+  if (id == 'shield') return squares(S, p => mine(p) && !(p.hp > 1))
+  if (id == 'freeze') return squares(S, p => foe(p) && p.t != 'k' && !(p.fz >= S.ply))
+  if (id == 'cure') return squares(S, p => mine(p) && (p.inf != null || p.fz >= S.ply))
+  if (id == 'haste') return squares(S, p => mine(p) && (p.rl >= S.ply || p.sl >= S.ply))
+  if (id == 'scout') return squares(S, p => foe(p) && looksPawn(p))
+  if (id == 'wall') return squares(S, (p, r, c) => emptySq(S, r, c))
+  if (id == 'mine') return squares(S, (p, r, c) => home(p, r, c) && !S.mines.some(m => m.r == r && m.c == c && m.col == col))
+  if (id == 'tele') {
+    if (from) return squares(S, home)
+    return squares(S, home).length ? squares(S, p => mine(p) && p.t != 'k' && !(p.fz >= S.ply)) : []
+  }
+  return []
+}
+
+// может ли карта вообще пригодиться этому игроку: бесполезные не выпадают
+function cardUseful(S, col, id) {
+  const all = S.B.flat(), own = all.filter(p => p && p.c == col), foes = all.filter(p => p && p.c != col)
+  if (id == 'shield') return own.some(p => !(p.hp > 1))
+  if (id == 'freeze') return foes.some(p => p.t != 'k')
+  // паразит врага скрыт, поэтому смотрим только на то, что и так известно обоим
+  if (id == 'cure') return own.some(p => p.t != 'k' || p.inf != null || p.fz >= S.ply) || foes.some(p => p.t == 'ice')
+  if (id == 'haste') return own.some(p => p.t == 'snip' || p.t == 'ice' || p.t == 'bers')
+  if (id == 'scout') return foes.some(looksPawn)
+  if (id == 'tele') return own.some(p => p.t != 'k') && squares(S, (p, r, c) => emptySq(S, r, c) && myHalf(r, col)).length > 0
+  if (id == 'wall') return squares(S, (p, r, c) => emptySq(S, r, c)).length > 0
+  if (id == 'mine') return foes.some(p => p.t != 'k') && squares(S, (p, r, c) => emptySq(S, r, c) && myHalf(r, col)).length > 0
+  return true
+}
+
+// случайная полезная карта, которой ещё нет в руке (общий генератор: у обоих игроков одна и та же)
+function pickCard(S, col) {
+  const pool = Object.keys(CARDS).filter(id => !S.hand[col].includes(id) && cardUseful(S, col, id))
+  let x = rnd(S) * pool.reduce((s, id) => s + CARDS[id].w, 0)
+  return pool.find(id => (x -= CARDS[id].w) < 0) || null
+}
+function drawCard(S, col) {
+  if (S.hand[col].length >= HAND) return
+  const id = pickCard(S, col)
+  if (id) S.hand[col].push(id)
+}
+// карта стала бесполезной (например, погиб снайпер): меняем её на другую
+function refreshHand(S, col) {
+  const H = S.hand[col]
+  for (let i = H.length - 1; i >= 0; i--) {
+    if (cardUseful(S, col, H[i])) continue
+    const id = pickCard(S, col)
+    if (id) H[i] = id
+    else H.splice(i, 1)
+    S.swapped = col
+  }
+}
+
+function freezePiece(S, q) {
+  q.fz = S.ply + 1
+  delete q.frl; delete q.fsl
+  // пока фигура заморожена, отсчёт не идёт: сдвигаем перезарядку и сон на пропущенный ход
+  if (q.rl > S.ply) { q.rl += 2; q.frl = 1 }
+  if (q.sl > S.ply) { q.sl += 2; q.fsl = 1 }
+}
+
+function cardOk(S, col, a) {
+  if (!S.on || S.win || S.turn != col || S.played || !a || typeof a.id != 'string' || !S.hand[col].includes(a.id)) return false
+  if (a.id == 'double') return true
+  const has = (list, s) => isSq(s) && list.some(x => x[0] == s[0] && x[1] == s[1])
+  if (!has(cardTargets(S, col, a.id), a.t)) return false
+  return a.id != 'tele' || has(cardTargets(S, col, a.id, a.t), a.t2)
+}
+
+// a = { id, t:[r,c], t2:[r,c] }; карта не заканчивает ход
+function playCard(S, col, a) {
+  const B = S.B, id = a.id, p = a.t ? B[a.t[0]][a.t[1]] : null
+  S.hand[col].splice(S.hand[col].indexOf(id), 1)
+  S.played = true; S.note = null; S.swapped = null; S.skip = null
+  if (id == 'shield') { p.hp = 2; p.cs = 1; S.fx.push({ t: 'shield', s: a.t }) }
+  if (id == 'freeze') { freezePiece(S, p); S.fx.push({ t: 'freeze', s: a.t }) }
+  if (id == 'cure') {
+    if (p.fz >= S.ply) { if (p.frl) p.rl -= 2; if (p.fsl) p.sl -= 2; delete p.fz }
+    delete p.frl; delete p.fsl; delete p.inf
+    S.fx.push({ t: 'rev', s: a.t })
+  }
+  if (id == 'haste') { if (p.rl != null) p.rl = -1; if (p.sl != null) p.sl = -1; S.fx.push({ t: 'evo', s: a.t }) }
+  if (id == 'scout') {
+    S.note = '🔍 Разведка: это ' + (disguised(p) ? CUST[p.t].n : 'обычная пешка')
+    p.seen = 1
+    S.fx.push({ t: 'swap', s: a.t })
+  }
+  if (id == 'tele') {
+    B[a.t2[0]][a.t2[1]] = p; B[a.t[0]][a.t[1]] = null
+    S.noKing = true
+    S.fx.push({ t: 'swap', s: a.t }, { t: 'swap', s: a.t2 })
+  }
+  if (id == 'wall') { S.walls.push({ r: a.t[0], c: a.t[1], end: S.ply + 5 }); S.fx.push({ t: 'rev', s: a.t }) }
+  if (id == 'mine') S.mines.push({ r: a.t[0], c: a.t[1], col: col }) // без эффекта: враг не должен знать клетку
+  if (id == 'double') { S.extra = 1; S.noKing = true }
+  if (!canAct(S)) { S.skip = S.turn; passTurn(S) } // после карты ходить нечем
+}
+
+// мина срабатывает, когда вражеская фигура встаёт на клетку
+function tripMine(S, pos) {
+  const p = S.B[pos[0]][pos[1]]
+  if (!p || p.t == 'k') return
+  const i = S.mines.findIndex(m => m.r == pos[0] && m.c == pos[1] && m.col != p.c)
+  if (i < 0) return
+  S.mines.splice(i, 1)
+  S.fx.push({ t: 'boom', s: pos })
+  damage(S, pos[0], pos[1])
+}
+
+// щит от карты после удара пропадает совсем, щит паладина оставляет трещину
+function breakShield(q) {
+  q.hp--
+  if (q.cs) { delete q.hp; delete q.cs }
+}
+
 // ===== правила =====
 // k: m - ход/взятие, wq - оборотень ферзём, sw - обмен мага, sh - выстрел, fz - заморозка, rv - воскрешение, bt - укус паразита
 function moves(S, r, c) {
   const B = S.B, p = B[r][c], res = []
   if (p.fz != null && S.ply <= p.fz) return res // заморожен
   const add = (a, b, k) => res.push({ to: [a, b], k: k })
-  const free = (a, b) => ins(a, b) && !B[a][b]
+  const free = (a, b) => ins(a, b) && emptySq(S, a, b)
   const enemy = (a, b) => ins(a, b) && B[a][b] && B[a][b].c != p.c
   function jump(offs, noKing, k) {
     for (const [dr, dc] of offs) {
@@ -783,7 +968,7 @@ function moves(S, r, c) {
   function slide(dirs, k, max) {
     for (const [dr, dc] of dirs) {
       let a = r + dr, b = c + dc, n = 0
-      while (ins(a, b) && n < (max || 8)) {
+      while (ins(a, b) && !wallAt(S, a, b) && n < (max || 8)) {
         if (!B[a][b]) add(a, b, k)
         else { if (B[a][b].c != p.c) add(a, b, k); break }
         a += dr; b += dc; n++
@@ -855,7 +1040,7 @@ function moves(S, r, c) {
     slide(BD, 'm')
     if (S.ply > p.rl)
       for (let a = r - 2; a <= r + 2; a++) for (let b = c - 2; b <= c + 2; b++)
-        if (enemy(a, b)) add(a, b, 'fz')
+        if (enemy(a, b) && !(B[a][b].fz > S.ply)) add(a, b, 'fz')
   }
   if (t == 'gamb') {
     jump(K)
@@ -867,6 +1052,7 @@ function moves(S, r, c) {
       if (cd == 'q') slide(QD, k)
     })
   }
+  if (S.noKing) return res.filter(o => { const q = B[o.to[0]][o.to[1]]; return o.k == 'fz' || !(q && q.t == 'k' && q.c != p.c) })
   return res
 }
 
@@ -882,7 +1068,7 @@ function kill(S, r, c) {
 function damage(S, r, c) {
   const p = S.B[r][c]
   if (!p) return
-  if (p.hp > 1) { p.hp--; S.fx.push({ t: 'shield', s: [r, c] }); return }
+  if (p.hp > 1) { breakShield(p); S.fx.push({ t: 'shield', s: [r, c] }); return }
   kill(S, r, c)
   if (p.t == 'kami') explode(S, r, c)
 }
@@ -896,7 +1082,7 @@ function explode(S, r, c) {
 // взятие фигурой: возвращает true, если атакующий остался на месте (щит паладина)
 function attack(S, f, t) {
   const B = S.B, A = B[f[0]][f[1]], T = B[t[0]][t[1]]
-  if (T.hp > 1) { T.hp--; S.fx.push({ t: 'shield', s: t }); return true }
+  if (T.hp > 1) { breakShield(T); S.fx.push({ t: 'shield', s: t }); return true }
   if (T.t == 'jest') { // рулетка: бросок из общего генератора, у обоих игроков выпадет одинаково
     T.seen = 1
     const win = rnd(S) < .5
@@ -921,11 +1107,7 @@ function apply(S, a) {
     damage(S, r2, c2)
     p.rl = S.ply + 4
   } else if (a.k == 'fz') {
-    const q = B[r2][c2]
-    q.fz = S.ply + 1
-    // пока фигура заморожена, отсчёт не идёт: сдвигаем перезарядку и сон на пропущенный ход
-    if (q.rl > S.ply) q.rl += 2
-    if (q.sl > S.ply) q.sl += 2
+    freezePiece(S, B[r2][c2])
     S.fx.push({ t: 'freeze', s: a.t })
     p.rl = S.ply + 4
   } else if (a.k == 'bt') {
@@ -947,11 +1129,13 @@ function apply(S, a) {
     if (B[r2][c2]) {
       if (attack(S, a.f, a.t)) pos = a.f; else cap = true
     } else { B[r2][c2] = p; B[r][c] = null }
+    if (B[pos[0]][pos[1]] === p) tripMine(S, pos)
     if (cap) for (const sq of (a.ch || [])) {
       if (B[pos[0]][pos[1]] !== p) break
       S.fx.push({ t: 'slash', s: sq })
       if (attack(S, pos, sq)) break
       pos = sq
+      tripMine(S, pos)
     }
     const alive = B[pos[0]][pos[1]] === p
     if (alive && cap) {
@@ -967,7 +1151,12 @@ function apply(S, a) {
     }
   }
   S.last = [a.f, a.t].concat(a.ch || [])
-  S.skip = null
+  S.skip = null; S.note = null; S.swapped = null
+  if (S.extra > 0 && !S.win) { S.extra--; if (canAct(S)) return } // двойной ход: тот же игрок ходит ещё раз
+  passTurn(S)
+}
+
+function passTurn(S) {
   endTurn(S)
   // всё заморожено, спит или заперто: ход переходит обратно, иначе партия зависнет
   for (let n = 0; n < 6 && !S.win && !canAct(S); n++) { S.skip = S.turn; endTurn(S) }
@@ -977,6 +1166,8 @@ const canAct = S => S.B.some((row, i) => row.some((p, j) => p && p.c == S.turn &
 
 function endTurn(S) {
   const B = S.B
+  if (S.on && ++S.done[S.turn] % DRAW_EVERY == 0) drawCard(S, S.turn)
+  S.played = false; S.noKing = false; S.extra = 0
   S.ply++
   S.turn = other(S.turn)
   // паразит добивает заражённых
@@ -984,6 +1175,8 @@ function endTurn(S) {
     const q = B[i][j]
     if (q && q.inf != null && S.ply > q.inf) { S.fx.push({ t: 'virus', s: [i, j] }); kill(S, i, j) }
   }
+  S.walls = S.walls.filter(w => S.ply <= w.end)
+  if (S.on && !S.win) refreshHand(S, S.turn)
 }
 
 // ===== состояние интерфейса =====
@@ -1001,25 +1194,27 @@ let peek = false                    // показать свои скрытые 
 let FLIP_DELAY = 0
 
 const isFlipped = () => (mode == 'local' ? side : me) == 'b'
-const disguised = p => p.t == 'kami' || ((p.t == 'para' || p.t == 'jest') && !p.seen) || (p.t == 'evo' && p.st == 0)
+const disguised = p => !p.seen && (p.t == 'kami' || p.t == 'para' || p.t == 'jest' || (p.t == 'evo' && p.st == 0))
 const viewer = () => mode != 'local' ? me : (peek ? side : null)
 const isHidden = p => disguised(p) && p.c != viewer()
 
-function snap() { hist.push(JSON.parse(JSON.stringify({ B: S.B, ply: S.ply, lost: S.lost, last: S.last }))) }
+const shot = () => JSON.parse(JSON.stringify({ B: S.B, ply: S.ply, lost: S.lost, last: S.last, walls: S.walls, mines: S.mines }))
+function snap() { hist.push(shot()) }
 const cur = () => view == null ? hist.length - 1 : view
 
 function goHist(n) {
   if (phase != 'play' || chain || spin) return
   n = Math.max(0, Math.min(hist.length - 1, n))
   view = n == hist.length - 1 ? null : n
-  sel = null; opts = []; abil = null
+  sel = null; opts = []; abil = null; card = cardFrom = null
   render()
 }
 
 function togglePeek() { peek = !peek; render() }
 
 function newGame() {
-  S = { B: initBoard(), turn: 'w', ply: 0, win: null, last: [], lost: { w: [], b: [] }, fx: [], rs: 0 }
+  S = { B: initBoard(), turn: 'w', ply: 0, win: null, last: [], lost: { w: [], b: [] }, fx: [], rs: 0,
+    on: gameCards, hand: { w: [], b: [] }, done: { w: 0, b: 0 }, walls: [], mines: [] }
   sec = { w: null, b: null }; hashOf = { w: null, b: null }; revealed = false
   picks = { w: [], b: [] }
   ready = { w: false, b: false }
@@ -1029,6 +1224,7 @@ function newGame() {
   side = setupColor
   ban = { w: null, b: null }; winClosed = false
   document.getElementById('promo').style.display = 'none'
+  card = cardFrom = null; showHand = false; castDone = null; endCast()
   phase = 'ban'
   render()
 }
@@ -1041,6 +1237,7 @@ function startPlay() {
     for (const x of picks[col]) S.B[x.r][x.c] = place(S.B[x.r][x.c], x.t, col)
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++)
     if (S.B[i][j] && S.B[i][j].t == 'gamb') deal(S, S.B[i][j])
+  if (S.on) for (const col of ['w', 'b']) { drawCard(S, col); drawCard(S, col) }
   phase = 'play'
   side = 'w'
   snap()
@@ -1150,6 +1347,16 @@ function onMsg(m) {
       sec[opp] = m.secret
       tryStart()
     }
+    if (m.type == 'opts' && mode == 'guest' && phase == 'ban') { // режим игры задаёт создатель
+      gameCards = S.on = m.cards === true
+      render()
+    }
+    if (m.type == 'card' && phase == 'play') {
+      endSpin()
+      if (!cardOk(S, opp, m.a)) return cheat()
+      warn = ''
+      runCard(opp, { id: m.a.id, t: m.a.t, t2: m.a.t2 })
+    }
     if (m.type == 'act' && phase == 'play') {
       const a = m.a
       if (!moveOk(a, opp)) return cheat()
@@ -1170,7 +1377,7 @@ function toMenu() {
   const p = peer
   peer = null; conn = null; mode = null; myCode = ''; phase = 'menu'
   gone = false; sel = null; opts = []; chain = null; abil = null; pend = null; view = null; warn = ''
-  clearTimeout(flipT); cancelSpin()
+  clearTimeout(flipT); cancelSpin(); card = cardFrom = null; showHand = false; castDone = null; endCast()
   document.getElementById('promo').style.display = 'none'
   if (p) p.destroy()
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
@@ -1184,7 +1391,7 @@ document.addEventListener('visibilitychange', () => {
 function bind() {
   const c0 = conn
   // события старого, уже заменённого соединения игнорируем
-  c0.on('open', () => { if (conn === c0) newGame() })
+  c0.on('open', () => { if (conn !== c0) return; newGame(); if (mode == 'host') send({ type: 'opts', cards: gameCards }) })
   c0.on('data', m => { if (conn === c0) onMsg(m) })
   c0.on('close', () => { if (conn === c0) lost() })
   c0.on('error', () => { if (conn === c0) lost() })
@@ -1197,7 +1404,7 @@ function lost() {
 }
 
 function host() {
-  mode = 'host'; me = 'w'; phase = 'connect'; gone = false
+  mode = 'host'; me = 'w'; phase = 'connect'; gone = false; gameCards = wantCards
   peer = new Peer()
   peer.on('open', id => { myCode = id; render() })
   const p0 = peer
@@ -1215,7 +1422,7 @@ function host() {
 function join(id) {
   id = id.trim().split('#').pop() // можно вставить и всю ссылку
   if (!id) return
-  mode = 'guest'; me = 'b'; phase = 'connect'; gone = false
+  mode = 'guest'; me = 'b'; phase = 'connect'; gone = false; gameCards = false
   peer = new Peer()
   // open приходит и после переподключения к серверу: второй раз не подключаемся
   peer.on('open', () => { if (conn) return; conn = peer.connect(id, { reliable: true }); bind() })
@@ -1223,7 +1430,7 @@ function join(id) {
   render()
 }
 
-function local() { mode = 'local'; newGame() }
+function local() { mode = 'local'; gameCards = wantCards; newGame() }
 
 // ===== клики =====
 function myTurn() { return mode == 'local' || S.turn == me }
@@ -1235,6 +1442,7 @@ function clickSq(r, c) {
   if (gone || spin || S.win || !myTurn()) return
   if (mode == 'local' && side != S.turn) return // ждём, пока доска повернётся
   if (document.getElementById('promo').style.display == 'flex') return
+  if (card && cardClick(r, c)) return
 
   if (chain) {
     if (chainTargets().find(x => x[0] == r && x[1] == c)) {
@@ -1257,6 +1465,7 @@ function clickSq(r, c) {
 
 // кнопка способности (некромант, ледяной маг)
 function toggleAbil(k) {
+  card = cardFrom = null
   abil = abil == k ? null : k
   opts = moves(S, sel[0], sel[1]).filter(x => abil ? x.k == abil : !isAbil(x.k))
   render()
@@ -1330,7 +1539,7 @@ function commit(a) {
   apply(S, a)
   snap()
   if (mode != 'local') send({ type: 'act', a: a })
-  sel = null; opts = []; chain = null; abil = null; peek = false
+  sel = null; opts = []; chain = null; abil = null; peek = false; showHand = false; card = cardFrom = null
   // на одном устройстве поворачиваем доску к тому, чей ход
   present(S.fx.splice(0), () => {
     if (mode != 'local' || S.win) return
@@ -1461,6 +1670,134 @@ function again() {
   newGame()
 }
 
+// ===== карты: интерфейс =====
+let wantCards = false, gameCards = false // галочка в меню и режим текущей игры
+let card = null, cardFrom = null, showHand = false, castT = null, castDone = null
+
+// рисунки на картах (viewBox 100x100)
+const ART = {
+  shield: '<path d="M50 14l30 11v24c0 19-13 31-30 39-17-8-30-20-30-39V25z" fill="#ffd54a" stroke="#6b4a12" stroke-width="4"/><path d="M50 24l20 8v17c0 13-8 22-20 28z" fill="#fff3b0"/><path d="M50 34v32M36 48h28" stroke="#b8860b" stroke-width="7" stroke-linecap="round"/>',
+  freeze: '<g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M50 14v72M19 32l62 36M19 68l62-36"/><path d="M40 20l10 9 10-9M40 80l10-9 10 9M18 45l13-3-4-13M82 55l-13 3 4 13M18 55l13 3-4 13M82 45l-13-3 4-13"/></g><circle cx="50" cy="50" r="9" fill="#b3e5fc"/>',
+  haste: '<path d="M31 18h38M31 82h38" stroke="#6b4a12" stroke-width="8" stroke-linecap="round"/><path d="M35 22c0 20 12 22 12 28S35 58 35 78h30c0-20-12-22-12-28s12-8 12-28z" fill="#e8f7ff" stroke="#6b4a12" stroke-width="3"/><path d="M40 31h20c-2 9-10 11-10 17-0-6-8-8-10-17zM38 77c2-10 8-14 12-14s10 4 12 14z" fill="#ffb300"/><path d="M78 30L66 52h9l-8 20 22-28h-10l8-14z" fill="#fff176" stroke="#6b4a12" stroke-width="2"/>',
+  scout: '<circle cx="43" cy="42" r="24" fill="#d6f0ff" stroke="#f2c65a" stroke-width="7"/><path d="M61 60l21 22" stroke="#6b4a12" stroke-width="11" stroke-linecap="round"/><ellipse cx="43" cy="42" rx="15" ry="9" fill="#fff" stroke="#4a2f7a" stroke-width="2"/><circle cx="43" cy="42" r="6" fill="#4a2f7a"/><circle cx="45" cy="40" r="2" fill="#fff"/>',
+  cure: '<path d="M42 16h16v18l18 36c4 8-1 15-9 15H33c-8 0-13-7-9-15l18-36z" fill="#e8f7ff" stroke="#35506b" stroke-width="4"/><path d="M34 56h32l7 15c2 5-1 8-5 8H32c-4 0-7-3-5-8z" fill="#66e06f"/><circle cx="44" cy="68" r="4" fill="#fff"/><circle cx="57" cy="62" r="3" fill="#fff"/><rect x="38" y="10" width="24" height="9" rx="3" fill="#8d5a2b"/>',
+  wall: '<g fill="#c4673b" stroke="#4a2414" stroke-width="3"><path d="M16 30h32v16H16zM52 30h32v16H52zM16 50h15v16H16zM35 50h32v16H35zM71 50h13v16H71zM16 70h32v14H16zM52 70h32v14H52z"/></g><path d="M16 30h68v-9H72v5H62v-5H50v5H40v-5H28v5H16z" fill="#d98a5b" stroke="#4a2414" stroke-width="3"/>',
+  mine: '<g stroke="#222" stroke-width="7" stroke-linecap="round"><path d="M50 22v12M50 78v10M20 56h12M68 56h12M29 35l8 8M71 35l-8 8M29 77l8-8M71 77l-8-8"/></g><circle cx="50" cy="56" r="22" fill="#2f2f38" stroke="#111" stroke-width="4"/><circle cx="50" cy="56" r="8" fill="#ff3d3d"/><circle cx="47" cy="53" r="3" fill="#ffd0d0"/><circle cx="41" cy="46" r="4" fill="#ffffff55"/>',
+  tele: '<g fill="none" stroke-linecap="round"><ellipse cx="50" cy="52" rx="30" ry="36" stroke="#7df9ff" stroke-width="6"/><ellipse cx="50" cy="52" rx="20" ry="26" stroke="#b388ff" stroke-width="6" stroke-dasharray="30 12"/><ellipse cx="50" cy="52" rx="10" ry="15" stroke="#fff" stroke-width="5" stroke-dasharray="16 8"/></g><path d="M20 18l4 9 9 4-9 4-4 9-4-9-9-4 9-4zM80 66l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/>',
+  double: '<path d="M46 10L18 54h18l-9 34 36-48H45l14-30z" fill="#fff176" stroke="#7a5200" stroke-width="4" stroke-linejoin="round"/><path d="M74 16L52 50h13l-7 30 29-40H73l11-24z" fill="#ffd54a" stroke="#7a5200" stroke-width="4" stroke-linejoin="round"/>',
+}
+
+function cardHtml(id, cls) {
+  const k = CARDS[id]
+  return '<div class="hs ' + (cls || '') + '" data-card="' + id + '" style="--c:' + k.c + ';--r:' + k.r + '"><div class="hs-in">' +
+    '<div class="hs-art"><svg viewBox="0 0 100 100">' + ART[id] + '</svg></div><div class="hs-name">' + k.n + '</div>' +
+    '<div class="hs-gem"></div><div class="hs-text">' + k.d + '</div></div></div>'
+}
+const backHtml = () => '<div class="hs"><div class="hs-back"></div></div>'
+
+// чьи карты показывать
+const handColor = () => mode == 'local' ? S.turn : me
+const canPlayNow = () => !gone && !spin && !chain && !S.win && view == null && !S.played && myTurn() && (mode != 'local' || side == S.turn) && document.getElementById('promo').style.display != 'flex'
+
+function handHtml() {
+  if (!S.on) return ''
+  const col = handColor(), list = S.hand[col], hidden = mode == 'local' && !showHand
+  const active = canPlayNow()
+  let h = '<div class="hs-hand">' + list.map(id => {
+    if (hidden) return backHtml()
+    const useful = active && (id == 'double' || cardTargets(S, col, id).length > 0)
+    return cardHtml(id, useful ? 'live' + (card == id ? ' picked' : '') : 'off')
+  }).join('') + '</div>'
+  if (mode == 'local' && list.length) h += '<div class="hs-row"><button onclick="toggleHand()">' + (showHand ? '🙈 Спрятать карты' : '🎴 Показать мои карты') + '</button></div>'
+  if (card == 'double') h += '<div class="hs-row"><button class="on" onclick="doCard({ id: \'double\' })">⚡ Сыграть «Двойной ход»</button></div>'
+  else if (card) h += '<p class="hs-tip">' + (card == 'tele' ? (cardFrom ? 'Теперь нажми, куда перенести' : 'Нажми на фигуру, которую перенести') : 'Нажми на подсвеченную клетку') + ' · ещё раз по карте, чтобы отменить</p>'
+  if (S.extra > 0) h += '<p class="hs-tip">⚡ Двойной ход: это первый из двух</p>'
+  else if (S.noKing) h += '<p class="hs-tip">👑 В этот ход короля брать нельзя</p>'
+  const next = DRAW_EVERY - S.done[col] % DRAW_EVERY
+  h += '<div class="hs-info">' + (list.length >= HAND ? 'Рука полная' : 'Новая карта через ' + next + ' ход.') +
+    ' · у соперника карт: ' + S.hand[other(col)].length + (S.played && myTurn() ? ' · в этот ход карта уже сыграна' : '') + '</div>'
+  return h
+}
+
+function toggleHand() { showHand = !showHand; card = cardFrom = null; render() }
+
+function chooseCard(id) {
+  if (phase != 'play' || !canPlayNow() || !S.hand[handColor()].includes(id)) return
+  card = card == id ? null : id
+  cardFrom = null; sel = null; opts = []; abil = null
+  render()
+}
+
+// клик по доске с выбранной картой; false - это был обычный клик
+function cardClick(r, c) {
+  const list = cardTargets(S, S.turn, card, cardFrom)
+  if (!list.some(x => x[0] == r && x[1] == c)) { card = cardFrom = null; return false }
+  if (card == 'tele' && !cardFrom) { cardFrom = [r, c]; render(); return true }
+  doCard(card == 'tele' ? { id: card, t: cardFrom, t2: [r, c] } : { id: card, t: [r, c] })
+  return true
+}
+
+function doCard(a) {
+  if (!canPlayNow() || !cardOk(S, S.turn, a)) return
+  if (mode != 'local') send({ type: 'card', a: a })
+  runCard(S.turn, a)
+}
+
+// общая часть для своей карты и карты друга
+function runCard(col, a) {
+  const ply = S.ply
+  playCard(S, col, a)
+  const fx = S.fx.splice(0)
+  if (S.ply != ply) snap() // после карты ход перешёл (ходить было нечем)
+  else hist[hist.length - 1] = shot()
+  card = cardFrom = null; sel = null; opts = []; abil = null; view = null
+  if (mode == 'local' && S.turn != side && !S.win) { side = S.turn; showHand = peek = false }
+  render()
+  const who = mode == 'local' ? (col == 'w' ? 'Белые разыгрывают' : 'Чёрные разыгрывают') : (col == me ? 'Ты разыгрываешь' : 'Друг разыгрывает')
+  castCard(a.id, who, () => playFx(fx))
+}
+
+// анимация: карта влетает, крутится в 3D, взрывается искрами и уходит на доску
+function castCard(id, who, done) {
+  endCast()
+  const el = document.getElementById('cast')
+  let h = '<div class="glow"></div><div class="who">' + who + '</div><div class="fly">' + cardHtml(id).replace(/<\/div>$/, '<div class="hs-back rear"></div></div>') + '</div>'
+  for (let i = 0; i < 26; i++) {
+    const a = i / 26 * 2 * Math.PI, d = 28 + Math.random() * 22
+    h += '<i class="spark" style="--dx:' + (Math.cos(a) * d).toFixed(1) + 'vmin;--dy:' + (Math.sin(a) * d).toFixed(1) + 'vmin"></i>'
+  }
+  el.style.setProperty('--c', CARDS[id].c)
+  el.innerHTML = h
+  el.style.display = 'flex'
+  castDone = done
+  castT = setTimeout(endCast, 1900)
+}
+function endCast() {
+  clearTimeout(castT)
+  const el = document.getElementById('cast'), done = castDone
+  castDone = null
+  el.style.display = 'none'; el.innerHTML = ''
+  if (done) done()
+}
+
+// карта наклоняется за курсором, блик следует за ним
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest && e.target.closest('.hs.live')
+  if (!el) return
+  const b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height
+  el.style.setProperty('--rx', ((.5 - y) * 22).toFixed(1) + 'deg'); el.style.setProperty('--ry', ((x - .5) * 26).toFixed(1) + 'deg')
+  el.style.setProperty('--mx', (x * 100).toFixed(0) + '%'); el.style.setProperty('--my', (y * 100).toFixed(0) + '%')
+})
+document.addEventListener('pointerout', e => {
+  const el = e.target.closest && e.target.closest('.hs')
+  if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry') }
+})
+document.addEventListener('click', e => {
+  if (e.target.closest('#cast')) return endCast()
+  const el = e.target.closest('#panel .hs.live')
+  if (el) chooseCard(el.dataset.card)
+})
+
 // ===== отрисовка =====
 const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';')
 function status(t) { document.getElementById('status').textContent = t; document.getElementById('mstat').textContent = t }
@@ -1486,6 +1823,13 @@ function openRules() {
 }
 // сводка обновлений: новое обновление добавляй в начало списка
 const NEWS = [
+  { date: '26 декабря 2026', parts: [
+    ['🎴 Карты', [
+      'Новый режим: включается галочкой «Играть с картами»',
+      '9 карт: Щит, Мороз, Ускорение, Разведка, Антидот, Стена, Мина, Телепорт, Двойной ход',
+      '3D-карты и анимация розыгрыша',
+    ]],
+  ] },
   { date: '23 декабря 2026', parts: [
     ['🆕 Новое', [
       '🦠 Паразит получил «Укус»: раз за партию вместо хода заражает соседнего врага, в том числе по диагонали',
@@ -1523,13 +1867,15 @@ function pieceHtml(p, ply) {
   if (p.t == 'evo') br = '<img src="' + IMG['w' + EVO_T[p.st]] + '" style="width:1.2em;vertical-align:middle">'
   if (p.t == 'wolf' || p.t == 'necro') br = p.ch
   if (p.t == 'para' && p.ch > 0) br = '🦷'
-  if (p.hp != null) br = p.hp > 1 ? '🛡' : '💔'
+  const sh = p.hp == null ? '' : p.hp > 1 ? '🛡' : '💔'
+  if (p.seen && p.t == 'p') br = '🔍'
   if (p.t == 'gamb') br = '🃏' + p.cards.filter(Boolean).length
   if ((p.t == 'snip' || p.t == 'ice') && ply <= p.rl) br = '⏳' + (Math.floor((p.rl - ply) / 2) + (p.fz != null && ply <= p.fz ? 0 : 1))
   if (p.t == 'bers' && ply <= p.sl) tl += '💤'
   if (p.fz != null && ply <= p.fz) tl += '🧊'
   if (p.inf != null) tl += '🦠' + (Math.floor((p.inf - ply) / 2) + 1)
   if (br !== '') h += '<span class="bd br">' + br + '</span>'
+  if (sh) h += '<span class="bd tp">' + sh + '</span>'
   if (tl) h += '<span class="bd tl">' + tl + '</span>'
   return h
 }
@@ -1550,6 +1896,7 @@ function render() {
     for (const x of picks[setupColor]) B[x.r][x.c] = place(B[x.r][x.c], x.t, setupColor)
   }
   const ct = chain ? chainTargets() : []
+  const cardList = card && phase == 'play' && view == null ? cardTargets(S, S.turn, card, cardFrom) : []
   if (chain) { // первое взятие уже сделано: показываем берсерка на новой клетке
     B = B.map(row => row.slice())
     B[chain.t[0]][chain.t[1]] = B[chain.f[0]][chain.f[1]]
@@ -1573,7 +1920,14 @@ function render() {
     let h = shown ? pieceHtml(shown, G ? G.ply : 0) : ''
     if (j == 0) h += '<span class="crd rk">' + (8 - r) + '</span>'
     if (i == 7) h += '<span class="crd fl">' + 'abcdefgh'[c] + '</span>'
+    if (phase == 'play' && G) {
+      if ((G.walls || []).some(w => w.r == r && w.c == c)) h += '<div class="wallp"></div>'
+      if ((G.mines || []).some(m => m.r == r && m.c == c && m.col == viewer())) h += '<span class="minep">💣</span>'
+    }
     d.innerHTML = h
+
+    if (cardList.some(x => x[0] == r && x[1] == c)) { d.style.setProperty('--c', CARDS[card].c); d.classList.add(p ? 'ring' : 'dot') }
+    if (cardFrom && cardFrom[0] == r && cardFrom[1] == c) d.classList.add('sel')
 
     const o = opts.find(x => x.to[0] == r && x.to[1] == c)
     if (o) {
@@ -1630,7 +1984,8 @@ function renderPanel() {
   const M = document.getElementById('menuBody')
   if (phase == 'menu') {
     status('')
-    M.innerHTML = '<button class="go" onclick="host()">🌐 Создать онлайн-игру</button>' +
+    M.innerHTML = '<label class="opt"><input type="checkbox" onchange="wantCards = this.checked"' + (wantCards ? ' checked' : '') + '> 🎴 Играть с картами</label>' +
+      '<button class="go" onclick="host()">🌐 Создать онлайн-игру</button>' +
       '<div class="lbl">или подключиться по коду</div>' +
       '<div class="join"><input id="code" placeholder="код друга" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button class="gold" onclick="join(document.getElementById(\'code\').value)">Войти</button></div>' +
       '<button class="blue" onclick="local()">👥 Играть на одном устройстве</button>' +
@@ -1679,7 +2034,7 @@ function renderPanel() {
       return
     }
     status(who + 'запрети сопернику фигуру')
-    let h = '<div class="box">' + warnHtml
+    let h = '<div class="box">' + warnHtml + (gameCards ? '<p class="note">🎴 Игра с картами</p>' : '')
     if (pend) h += about(pend) + '<button onclick="confirmBan()">🚫 Запретить</button>'
     else h += 'Выбери одну фигуру, которую соперник не сможет взять.'
     h += '<div class="grid">'
@@ -1740,11 +2095,14 @@ function renderPanel() {
     if (mode != 'local') t += S.turn == me ? ' (ты)' : ' (друг)'
     status(t)
     if (S.skip) h += '<p>⏭ ' + name[S.skip] + ' не могли ходить, ход пропущен</p>'
+    if (S.note) h += '<p class="note">' + S.note + '</p>'
+    if (S.swapped && (mode == 'local' || S.swapped == me)) h += '<p class="note">🔄 Бесполезная карта заменена на другую</p>'
+    h += handHtml()
     if (chain) h += '<p>🪓 Берсерк в ярости! Можешь съесть ещё одного соседнего врага</p><button onclick="endChain()">Не есть</button>'
     if (sel) {
       const p = S.B[sel[0]][sel[1]]
       if (isHidden(p)) h += '<p>Пешка</p>'
-      else h += '<p>' + (STDN[p.t] ? STDN[p.t] + (p.hp != null ? ' со щитом' : '') : '<b>' + CUST[p.t].n + ':</b> ' + CUST[p.t].d) + '</p>'
+      else h += '<p>' + (STDN[p.t] ? STDN[p.t] + (p.hp > 1 ? ' со щитом' : '') : '<b>' + CUST[p.t].n + ':</b> ' + CUST[p.t].d) + '</p>'
       if (mode != 'local' && disguised(p)) h += '<p>🙈 Противник видит обычную пешку</p>'
       if (p.t == 'bers' && S.ply <= p.sl) h += '<p>💤 Спит, ходить пока не может</p>'
       if (p.fz != null && S.ply <= p.fz) h += '<p>🧊 Заморожен, ходить не может</p>'
@@ -1767,8 +2125,8 @@ function renderPanel() {
         h += '<button class="' + (abil == k ? 'on' : '') + '" onclick="toggleAbil(\'' + k + '\')">' + lab + '</button>'
       }
     }
-    if (mode == 'local' && side == S.turn && S.B.flat().some(q => q && q.c == S.turn && disguised(q)))
-      h += '<p><button class="' + (peek ? 'on' : '') + '" onclick="togglePeek()">👁 ' + (peek ? 'Спрятать' : 'Показать') + ' мои скрытые пешки</button></p>'
+    if (mode == 'local' && side == S.turn && (S.mines.some(m => m.col == S.turn) || S.B.flat().some(q => q && q.c == S.turn && disguised(q))))
+      h += '<p><button class="' + (peek ? 'on' : '') + '" onclick="togglePeek()">👁 ' + (peek ? 'Спрятать' : 'Показать') + ' мои скрытые пешки и мины</button></p>'
     if (!chain && !sel) h += '<span class="small">Нажми на свою фигуру</span>'
   }
   P.innerHTML = h + '</div>'
@@ -1884,6 +2242,9 @@ function rulesHtml() {
   for (const t in CUST) h += '<p>' + icon(t, 'w', 26) + ' <b>' + CUST[t].n + '</b> (' + cost(t) + ' очк.) - ' + CUST[t].d + '</p>'
   h += '<p class="small">Пешка (любая) на последней линии: ферзь, ладья, слон, конь или одна из 2 случайных необычных фигур. ' +
     'Взрыв камикадзе тоже ломает щит паладина и может подорвать другую камикадзе.</p>'
+  h += '<p><b>🎴 Карты</b> (включаются галочкой в меню). В начале по 2 карты, потом +1 каждые ' + DRAW_EVERY + ' своих ходов, в руке не больше ' + HAND +
+    '. За ход можно сыграть одну карту, а потом сделать обычный ход. Бесполезные карты не выпадают, а ставшие бесполезными заменяются.</p>'
+  for (const id in CARDS) h += '<p><b>' + CARDS[id].n + '</b> - ' + CARDS[id].d + '</p>'
   document.getElementById('rules').innerHTML = h
 }
 
