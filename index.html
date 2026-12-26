@@ -403,6 +403,7 @@
   @media (min-width: 1100px) and (min-height: 501px) { .hs { --w: 122px; } }
   @media (max-width: 700px) { .hs { --w: min(104px, 29vw); } }
   @media (max-height: 500px) { .hs { --w: 92px; } }
+  .strow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; } .strow .sndb { --a: #6a5c92; --b: #473b69; --s: #2a2142; flex: none; padding: 5px 10px; margin: 0 0 6px; font-size: 16px; }
   /* ===== легенды ===== */
   .hs-name { border-color: color-mix(in srgb, var(--r) 65%, #f2c65a); }
   .hs-drg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform: translateZ(2.2em); filter: drop-shadow(0 .2em .25em #000a); }
@@ -490,7 +491,7 @@
   </div>
   <div class="side">
     <div id="steps"></div>
-    <div id="status">Необычные шахматы</div>
+    <div class="strow"><div id="status">Необычные шахматы</div><button class="sndb" onclick="toggleSound()"></button></div>
     <div id="panel"></div>
     <div class="box leg">
       <span style="background:#2e9e3e"></span>ход
@@ -1640,7 +1641,8 @@ function reveal() {
     revealed = true
     send({ type: 'seed', secret: sec[me] })
     tryStart()
-  } else render()
+  }
+  if (phase == 'setup') render() // ждём секрет друга: старые кнопки убираем сразу
 }
 
 function tryStart() {
@@ -1893,7 +1895,7 @@ let SPIN_MS = 2600, SPIN_HOLD = 1400
 // показать сделанный ход; если крутится рулетка, доска ждёт её результат
 function present(fx, after) {
   const e = fx.find(x => x.t == 'spin')
-  if (!e) { render(); if (after) after(); playFx(fx); return }
+  if (!e) { if (!fx.length) Snd.move(); render(); if (after) after(); playFx(fx); return }
   spin = { fx: fx.filter(x => x.t != 'spin'), after: after, win: e.win }
   render()
   const el = document.getElementById('spin')
@@ -1912,7 +1914,9 @@ function present(fx, after) {
   wheel.getBoundingClientRect()
   wheel.style.transition = 'transform ' + SPIN_MS + 'ms cubic-bezier(.12,.7,.1,1)'
   wheel.style.transform = 'rotate(' + deg + 'deg)'
+  Snd.wheel(SPIN_MS)
   spinT = setTimeout(() => {
+    Snd.wheelEnd(e.win)
     const res = el.querySelector('.res')
     res.className = 'res ' + (e.win ? 'bad' : 'good')
     res.textContent = e.win ? '💀 ' + name + ': исчезает!' : '⚔️ Шут повержен!'
@@ -1925,7 +1929,7 @@ function cancelSpin() {
   stopSpin()
 }
 function stopSpin() {
-  clearTimeout(spinT); spin = null
+  clearTimeout(spinT); spin = null; Snd.hush('wheel', .05)
   const el = document.getElementById('spin')
   el.style.display = 'none'; el.innerHTML = ''
 }
@@ -1985,14 +1989,16 @@ function clickSetup(r, c) {
 }
 
 function choose(t) {
+  if (ready[setupColor]) return
   pend = pend == t ? null : t
   render()
   const r = document.getElementById('bwrap').getBoundingClientRect()
   if (pend && (r.top < 0 || r.bottom > window.innerHeight)) document.getElementById('bwrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' })
 }
-function resetPicks() { picks[setupColor] = []; pend = null; render() }
+function resetPicks() { if (ready[setupColor]) return; picks[setupColor] = []; pend = null; render() }
 
 function setReady() {
+  if (phase != 'setup' || ready[setupColor]) return // после «Готов» выбор уже отправлен, менять его нельзя
   if (S.on && !legPick[setupColor]) { legStep = true; pend = null; return render() } // сначала выбор легенды
   legStep = false
   ready[setupColor] = true
@@ -2075,7 +2081,7 @@ function handHtml() {
     const useful = active && (INSTANT.includes(id) || cardTargets(S, col, id).length > 0)
     return cardHtml(id, useful ? 'live' + (card == id ? ' picked' : '') : 'off')
   }).join('') + '</div>'
-  if (mode == 'local' && list.length) h += '<div class="hs-row"><button onclick="toggleHand()">' + (showHand ? '🙈 Спрятать карты' : '🎴 Показать мои карты') + '</button></div>'
+  if (mode == 'local' && (list.length || S.leg[col])) h += '<div class="hs-row"><button onclick="toggleHand()">' + (showHand ? '🙈 Спрятать карты' : '🎴 Показать мои карты') + '</button></div>'
   if (INSTANT.includes(card)) h += '<div class="hs-row"><button class="on" onclick="doCard({ id: card })">✨ Сыграть «' + CARDS[card].n + '»</button></div>'
   else if (card) h += '<p class="hs-tip">' + (CARDS[card].two ? (cardFrom ? 'Теперь нажми, куда ' + (card == 'tele' ? 'перенести' : 'сдвинуть') : 'Нажми на фигуру, которую ' + (card == 'tele' ? 'перенести' : 'сдвинуть')) : 'Нажми на подсвеченную клетку') + ' · ещё раз по карте, чтобы отменить</p>'
   if (card && CARDS[card].nk && !S.noKing) h += '<p class="hs-tip">👑 После этой карты короля в этот ход брать нельзя</p>'
@@ -2084,14 +2090,15 @@ function handHtml() {
   const next = DRAW_EVERY - S.done[col] % DRAW_EVERY
   h += '<div class="hs-info">' + (list.length >= HAND ? 'Рука полная' : 'Новая карта через ' + next + ' ход.') +
     ' · у соперника карт: ' + S.hand[other(col)].length + (S.played && myTurn() ? ' · в этот ход карта уже сыграна' : '') + '</div>'
-  return h + legendHtml(col)
+  return h + legendHtml(col, hidden)
 }
 
-// своя легенда под рукой и чья легенда у соперника
-function legendHtml(col) {
+// своя легенда под рукой; какая у соперника, не показываем до самого призыва
+function legendHtml(col, hidden) {
   const id = S.leg[col], foe = S.leg[other(col)], wait = LEG_TURN - 1 - S.done[col]
   let h = ''
-  if (id) {
+  if (id && hidden) h += '<div class="lg-row">' + backHtml() + '<div><b>Твоя легенда</b><br>' + (wait > 0 ? '🔒 Призвать можно через ' + wait + ' ход.' : '✨ Уже можно призвать') + '<br><span class="small">Нажми «Показать мои карты»</span></div></div>'
+  else if (id) {
     const live = canSummonNow()
     h += '<div class="lg-row">' + cardHtml(id, live ? 'live' + (lg ? ' picked' : '') : 'off') + '<div><b>' + LEG[id].n + '</b><br>'
     if (lg && live) {
@@ -2104,7 +2111,7 @@ function legendHtml(col) {
     h += '</div></div>'
     if (lg && live && legendOk(S, col, legAct())) h += '<div class="hs-row"><button class="on lg-go" onclick="doLegend()">✨ Призвать!</button></div>'
   }
-  if (foe) h += '<div class="hs-info">⭐ Легенда соперника: <b>' + LEG[foe].n + '</b>' + (S.done[other(col)] >= LEG_TURN - 1 ? ', уже может выйти!' : '') + '</div>'
+  if (foe) h += '<div class="hs-info">⭐ Соперник ещё не призвал легенду</div>'
   return h
 }
 
@@ -2112,7 +2119,7 @@ function legendHtml(col) {
 function legPanel(who) {
   const t = legPick[setupColor]
   status(who + 'выбери легенду')
-  return '<p>Одна легенда на всю партию. Призвать её можно с ' + LEG_TURN + '-го хода вместо обычного хода. Соперник увидит твой выбор, когда начнётся бой.</p>' +
+  return '<p>Одна легенда на всю партию. Призвать её можно с ' + LEG_TURN + '-го хода вместо обычного хода. Соперник не узнает, кого ты выбрал, до самого призыва.</p>' +
     '<div class="lg-grid">' + Object.keys(LEG).map(id => cardHtml(id, 'live' + (t == id ? ' picked' : ''))).join('') + '</div>' +
     (t ? '<p><b>' + LEG[t].n + ':</b> ' + LEG[t].d + '</p>' : '') +
     '<div class="acts"><button onclick="legStep = false; render()">← Фигуры</button><button ' + (t ? '' : 'disabled') + ' onclick="setReady()">Готов ✔</button></div>'
@@ -2121,7 +2128,7 @@ function legPanel(who) {
 let lg = null // призыв: { t - куда, t2 - где морозить }
 const legAct = () => ({ id: S.leg[S.turn], t: lg.t, t2: lg.t2 })
 function chooseLeg(id) {
-  if (phase == 'setup') { legPick[setupColor] = legPick[setupColor] == id ? null : id; return render() }
+  if (phase == 'setup') { if (ready[setupColor]) return; legPick[setupColor] = legPick[setupColor] == id ? null : id; return render() }
   if (phase != 'play' || !canSummonNow() || S.leg[S.turn] != id) return
   lg = lg ? null : {}
   card = cardFrom = null; sel = null; opts = []; abil = null
@@ -2157,11 +2164,11 @@ function runLegend(col, a) {
 }
 // пока идёт появление, доска показывает положение до удара; hold.shown - удар уже был
 let hold = null
-function revealLegend() {
+function revealLegend(quiet) { // quiet - удар уже озвучен сценой
   if (!hold || hold.shown) return
   hold.shown = true
   render()
-  playFx(hold.fx)
+  playFx(hold.fx, quiet === true)
 }
 function endLegend() {
   if (!hold) return
@@ -2215,7 +2222,7 @@ function runCard(col, a) {
   if (mode == 'local' && S.turn != side && !S.win) { side = S.turn; showHand = peek = false }
   render()
   const who = mode == 'local' ? (col == 'w' ? 'Белые разыгрывают' : 'Чёрные разыгрывают') : (col == me ? 'Ты разыгрываешь' : 'Друг разыгрывает')
-  castCard(a.id, who, () => playFx(fx))
+  castCard(a.id, who, () => { Snd.spell(a.id); playFx(fx, true) })
 }
 
 // анимация: карта влетает, крутится в 3D, взрывается искрами и уходит на доску
@@ -2231,10 +2238,11 @@ function castCard(id, who, done) {
   el.innerHTML = h
   el.style.display = 'flex'
   castDone = done
+  Snd.cast()
   castT = setTimeout(endCast, 1900)
 }
 function endCast() {
-  clearTimeout(castT)
+  clearTimeout(castT); Snd.hush('cast', .3)
   const el = document.getElementById('cast'), done = castDone
   castDone = null
   el.style.display = 'none'; el.innerHTML = ''
@@ -2260,6 +2268,219 @@ document.addEventListener('click', e => {
   const el = e.target.closest('#panel .hs.live')
   if (el) el.dataset.leg ? chooseLeg(el.dataset.leg) : chooseCard(el.dataset.card)
 })
+
+// ===== звук: всё синтезируется кодом (Web Audio), файлов нет =====
+const Snd = (() => {
+  let X = null, out = null, near = null, wet = null, white = null, brown = null, crush = null, buses = {}, last = {}, on = true
+  try { on = localStorage.getItem('chess-sound') != 'off' } catch (e) {} // хранилище может быть запрещено
+  const R = (a, b) => a + Math.random() * (b - a)
+
+  function buf(sec, fn, ch) {
+    const b = X.createBuffer(ch || 1, Math.floor(X.sampleRate * sec), X.sampleRate)
+    for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = fn(i / X.sampleRate, i) }
+    return b
+  }
+  // собрать всё нужное внутри аудиоконтекста
+  function attach(c) {
+    X = c; buses = {}; last = {}
+    const lim = X.createDynamicsCompressor()
+    lim.threshold.value = -14; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .2
+    out = X.createGain(); out.gain.value = on ? .7 : 0
+    out.connect(lim); lim.connect(X.destination)
+    near = X.createGain(); near.gain.value = 2.6; near.connect(out) // короткие звуки иначе теряются рядом со взрывами
+    white = buf(2, () => R(-1, 1))
+    let v = 0
+    brown = buf(3, () => { v = (v + R(-1, 1) * .02) / 1.02; return v * 3.5 })
+    wet = X.createConvolver(); wet.buffer = buf(2.4, t => R(-1, 1) * Math.pow(1 - t / 2.4, 3), 2)
+    const wg = X.createGain(); wg.gain.value = .35; wet.connect(wg); wg.connect(out)
+    crush = new Float32Array(257).map((_, i) => Math.tanh((i / 128 - 1) * 5))
+  }
+  // браузер разрешает звук только после нажатия
+  function wake() {
+    if (!X) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; attach(new C()) }
+    if (X.state != 'running' && X.resume) X.resume()
+  }
+  for (const e of ['pointerdown', 'click', 'keydown']) document.addEventListener(e, () => { if (on) wake() }, true)
+
+  // отдельная дорожка, чтобы звук можно было оборвать вместе с анимацией
+  function bus(name) {
+    if (!buses[name]) { const g = X.createGain(); g.connect(name == 'wheel' ? near : out); g.connect(wet); buses[name] = g }
+    return buses[name]
+  }
+  function hush(name, sec) {
+    const g = X && buses[name]
+    if (!g) return
+    delete buses[name]
+    g.gain.setValueAtTime(1, X.currentTime); g.gain.linearRampToValueAtTime(0, X.currentTime + sec)
+    setTimeout(() => g.disconnect(), sec * 1000 + 100)
+  }
+  function env(o, t) { // громкость: нарастание a, потом спад до конца d
+    const g = X.createGain(), a = o.a || .005
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(o.g, t + a)
+    if (o.hold) g.gain.setValueAtTime(o.g, t + Math.max(a, o.d * o.hold))
+    g.gain.exponentialRampToValueAtTime(.0001, t + o.d)
+    let end = g
+    if (o.pan && X.createStereoPanner) { end = X.createStereoPanner(); end.pan.value = o.pan; g.connect(end) }
+    end.connect(o.to || near)
+    return g
+  }
+  // тон: f -> f2 за d секунд; vib - дрожание [частота, глубина]; bend - полосы-форманты
+  function tone(o) {
+    const t = X.currentTime + (o.t || 0), n = X.createOscillator()
+    n.type = o.type || 'sine'; n.frequency.setValueAtTime(o.f, t)
+    if (o.f2) n.frequency.exponentialRampToValueAtTime(o.f2, t + (o.fd || o.d))
+    if (o.vib) { const l = X.createOscillator(), lg = X.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(n.frequency); l.start(t); l.stop(t + o.d) }
+    let s = n
+    if (o.dist) { const w = X.createWaveShaper(); w.curve = crush; s.connect(w); s = w }
+    const e = env(o, t)
+    if (o.form) for (const f of o.form) { const b = X.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5; s.connect(b); b.connect(e) }
+    else if (o.lp) { const b = X.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = o.lp; s.connect(b); b.connect(e) }
+    else s.connect(e)
+    n.start(t); n.stop(t + o.d + .02)
+  }
+  // шум через фильтр: f -> f2
+  function noise(o) {
+    const t = X.currentTime + (o.t || 0), n = X.createBufferSource(), b = X.createBiquadFilter()
+    n.buffer = o.deep ? brown : white; n.loop = true
+    b.type = o.type || 'bandpass'; b.Q.value = o.q || .8; b.frequency.setValueAtTime(o.f, t)
+    if (o.f2) b.frequency.exponentialRampToValueAtTime(o.f2, t + (o.fd || o.d))
+    n.connect(b); b.connect(env(o, t)); n.start(t, Math.random()); n.stop(t + o.d + .02)
+  }
+
+  // ----- кирпичики -----
+  const swish = (to, t, g) => noise({ to, t, d: .32, a: .12, g: g || .35, f: 500, f2: 3200, q: 1.2 })
+  const knock = (t, g) => { tone({ t, f: 210, f2: 90, d: .09, g: g }); noise({ t, d: .035, f: 1900, q: .7, g: g * .7 }) }
+  function blast(to, t, g) { // взрыв: удар, низ и грохот
+    noise({ to, t, d: .25, f: 5000, f2: 300, type: 'lowpass', g: g })
+    tone({ to, t, f: 130, f2: 28, d: 1.1, fd: .5, g: g })
+    noise({ to, t, d: 1.8, f: 900, f2: 70, type: 'lowpass', deep: 1, g: g * 1.3 })
+  }
+  function crackle(to, t, d, g) {
+    noise({ to, t, d, f: 420, q: .5, deep: 1, a: .2, hold: .4, g: g * .9 })
+    for (let i = 0; i < d * 16; i++) noise({ to, t: t + R(0, d * .9), d: R(.01, .04), f: R(1200, 5000), q: 2, g: g * R(.3, 1), pan: R(-.7, .7) })
+  }
+  function chimes(to, t, n, lo, hi, g) { for (let i = 0; i < n; i++) tone({ to, t: t + R(0, .5) * (i / n + .2), f: R(lo, hi), d: R(.25, 1), g: g * R(.4, 1), pan: R(-.8, .8) }) }
+  const flap = (to, t, g) => noise({ to, t, d: .34, a: .1, f: 500, f2: 110, type: 'lowpass', g: g })
+  function roar(to, t, d, g) {
+    for (const k of [1, 1.013, .5]) tone({ to, t, type: 'sawtooth', f: 95 * k, f2: 48 * k, d, a: d * .18, hold: .55, vib: [27, 14 * k], dist: 1, form: [320, 760, 1500], g: g })
+    noise({ to, t, d, a: d * .2, hold: .5, f: 1100, f2: 380, q: .9, g: g * .8 })
+  }
+  const notes = (list, step, o) => list.forEach((f, i) => tone(Object.assign({ t: i * step, f: f, d: .5, g: .2, type: 'triangle' }, o)))
+
+  // ----- эффекты на доске -----
+  const FX = {
+    die() { knock(0, .8); noise({ d: .2, f: 900, f2: 200, type: 'lowpass', g: 1 }) },
+    boom() { blast(out, 0, .6) },
+    shot() { noise({ d: .22, f: 6000, f2: 500, type: 'lowpass', g: .7 }); tone({ f: 900, f2: 70, d: .14, type: 'square', g: .15 }) },
+    freeze() { noise({ d: .5, a: .05, f: 7000, f2: 2500, q: 1.5, g: .22 }); chimes(near, 0, 7, 1800, 4800, .09) },
+    virus() { for (let i = 0; i < 5; i++) tone({ t: i * .06, f: R(140, 320), f2: R(60, 120), d: .12, g: .25 }) },
+    slash() { noise({ d: .16, a: .03, f: 1500, f2: 6000, q: 1.5, g: .5 }); tone({ t: .05, f: 1900, d: .25, type: 'triangle', g: .08 }) },
+    shield() { for (const f of [620, 1240, 1870, 2790]) tone({ f: f, d: .8, g: .11 }); noise({ d: .04, f: 3500, g: .4 }) },
+    swap() { tone({ f: 300, f2: 1300, d: .3, a: .04, g: .18 }); tone({ t: .12, f: 1300, f2: 400, d: .3, a: .04, g: .12 }) },
+    rev() { notes([392, 523, 659], .08, { g: .14 }) },
+    evo() { notes([523, 659, 784, 1047], .07, { g: .14 }) },
+    haze() { noise({ d: .8, a: .3, f: 700, f2: 1800, q: .7, g: .3 }) },
+    card() { swish(near, 0) },
+    fire() { noise({ d: .45, a: .2, f: 400, f2: 1800, q: .7, g: .6 }); blast(out, .43, .5) },
+    bolt() { SPELL.bolt() },
+  }
+  // ----- звук каждого заклинания -----
+  const SPELL = {
+    shield: FX.shield, freeze: FX.freeze, haze: FX.haze, tele: FX.swap, raise() { notes([330, 415, 494, 659, 831], .11, { d: .9, g: .13 }) },
+    haste() { for (let i = 0; i < 9; i++) noise({ t: .32 * (1 - Math.pow(1 - i / 9, 2)) * 1.4, d: .025, f: 3200, q: 4, g: .5 }); tone({ f: 300, f2: 1500, d: .55, a: .3, g: .12 }) },
+    scout() { tone({ f: 880, d: .5, g: .16 }); tone({ t: .16, f: 1320, d: .7, g: .16 }) },
+    push() { noise({ d: .3, a: .06, f: 900, f2: 180, type: 'lowpass', g: .7 }); knock(.16, .5) },
+    march() { for (let i = 0; i < 3; i++) { knock(i * .13, .4); noise({ t: i * .13, d: .08, f: 220, g: .4 }) } },
+    scroll() { for (let i = 0; i < 2; i++) noise({ t: i * .17, d: .15, a: .04, f: 2600, f2: 5200, q: 1, g: .3 }) },
+    cure() { for (let i = 0; i < 6; i++) tone({ t: i * .07, f: R(400, 900), f2: R(900, 1500), d: .09, g: .13 }); tone({ t: .4, f: 1047, d: .6, g: .12 }) },
+    wall() { for (let i = 0; i < 4; i++) { noise({ t: i * .1, d: .12, f: 500, f2: 150, type: 'lowpass', g: .7 }); tone({ t: i * .1, f: 120 - i * 12, f2: 60, d: .12, g: .35 }) } },
+    mine() { noise({ d: .05, f: 2500, g: .9 }) }, // только щелчок: где мина, звук не подскажет
+    hammer() { tone({ f: 150, f2: 45, d: .35, g: .7 }); for (const f of [410, 1130, 1710]) tone({ f: f, d: .5, type: 'triangle', g: .13 }); noise({ d: .1, f: 1800, g: .5 }) },
+    pocket() { noise({ d: .12, a: .04, f: 1800, f2: 4000, g: .3 }); tone({ t: .12, f: 1900, d: .12, g: .13 }); tone({ t: .19, f: 2500, d: .3, g: .13 }) },
+    double() { notes([523, 784], .09, { d: .25 }); notes([659, 988], .09, { d: .4, g: .16 }) },
+    bolt() { noise({ d: .12, f: 7000, type: 'highpass', g: .7 }); for (let i = 0; i < 6; i++) noise({ t: .03 + i * .04, d: .04, f: R(1500, 5000), g: R(.3, .7) }); noise({ t: .06, d: 1.5, f: 500, f2: 60, type: 'lowpass', deep: 1, g: 1 }) },
+    poly() { tone({ f: 250, f2: 900, d: .35, vib: [14, 90], g: .18 }); chimes(near, .15, 6, 1200, 2600, .08) },
+  }
+
+  // ----- появление легенд: что звучит до удара (h - через сколько секунд удар) и сам удар -----
+  const SCENE = {
+    lava(b, h) {
+      noise({ to: b, d: h + .1, a: h * .95, f: 90, f2: 700, type: 'lowpass', deep: 1, g: 1.3 })
+      tone({ to: b, d: h + .05, a: h * .8, type: 'sawtooth', f: 900, f2: 160, lp: 1200, g: .13 })
+      noise({ to: b, d: h + .1, a: h * .9, f: 1800, f2: 500, q: 1.5, g: .4 })
+    },
+    eye(b, h) {
+      for (const [f, p] of [[55, -.4], [58.3, .4], [82.5, 0], [116, 0]]) tone({ to: b, d: h + 1, a: .8, hold: .75, type: 'sawtooth', f: f, vib: [.7 + p, 2], lp: 420, pan: p, g: .2 })
+      noise({ to: b, d: h + .6, a: 1, hold: .7, f: 180, f2: 420, q: 4, g: .5 })
+      for (let i = 0; i < 9; i++) tone({ to: b, t: R(.1, 1.3), f: R(90, 200), f2: R(50, 80), d: .16, pan: R(-.8, .8), g: .16 }) // щупальца
+      tone({ to: b, t: .65, d: .8, a: .5, f: 70, f2: 260, type: 'sawtooth', lp: 700, g: .2 })
+    },
+    frost(b, h) {
+      for (const [f, f2, p] of [[500, 1100, -.6], [900, 520, .6]]) noise({ to: b, d: h + 1.6, a: .7, hold: .6, f, f2, q: 7, pan: p, g: 1.1 })
+      for (let i = 0; i < 3; i++) flap(b, .35 + i * .3, .8)
+      noise({ to: b, t: 1.1, d: h - 1, a: .25, hold: .7, f: 3500, f2: 6500, q: .6, g: .35 })
+      for (let i = 0; i < 22; i++) noise({ to: b, t: R(.3, h), d: R(.01, .03), f: R(2500, 7000), q: 5, pan: R(-.8, .8), g: R(.2, .6) }) // хруст
+    },
+    chor(b, h) {
+      for (let i = 0; i < h * 9; i++) noise({ to: b, t: R(0, h), d: R(.07, .22), a: .03, f: [1400, 2300, 3300, 4600][Math.floor(R(0, 4))] * R(.9, 1.1), q: 5, pan: R(-1, 1), g: R(.4, .9) }) // шёпот
+      for (let i = 0; i < h * 2.2; i++) { const f = R(85, 210); tone({ to: b, t: R(.2, h - .3), d: R(.35, .8), a: .1, type: 'sawtooth', f: f, f2: f * R(.6, 1.6), vib: [R(4, 11), f * .08], form: [R(350, 800), R(1000, 2200)], pan: R(-.9, .9), g: .3 }) }
+      tone({ to: b, d: h + .3, a: h * .8, f: 60, f2: 190, vib: [5, 9], g: .35 })
+    },
+    ash(b, h) {
+      for (let i = 0; i < 5; i++) flap(b, i * .24, 1.2)
+      roar(b, .7, 1.25, .5)
+      noise({ to: b, t: 1.15, d: h - 1.0, a: .3, hold: .8, f: 350, f2: 900, q: .5, deep: 1, g: 1.6 })
+      noise({ to: b, t: 1.15, d: h - 1.0, a: .3, hold: .8, f: 1600, q: .5, g: .4 })
+    },
+  }
+  const HIT = {
+    lava(b) { blast(b, 0, 1); blast(b, .13, .5); crackle(b, .3, 2.8, .4) },
+    eye(b) { tone({ to: b, f: 180, f2: 35, d: 1, g: .8 }); noise({ to: b, d: .6, f: 900, f2: 120, g: .4 }) },
+    frost(b) { noise({ to: b, d: .3, f: 5000, type: 'highpass', g: .7 }); tone({ to: b, f: 160, f2: 50, d: .4, g: .5 }); chimes(b, 0, 26, 1500, 6500, .13); chimes(b, .35, 12, 2200, 7000, .07) },
+    chor(b) { tone({ to: b, f: 400, f2: 32, d: 1.2, vib: [9, 30], type: 'sawtooth', lp: 1500, g: .5 }); noise({ to: b, d: .9, f: 3000, f2: 150, g: .6 }) },
+    ash(b) { blast(b, 0, 1.1); blast(b, .18, .7); roar(b, .5, 1.1, .3); crackle(b, .3, 2.4, .4) },
+  }
+
+  // звук нельзя включить - молчим; ошибка звука не должна ломать ход
+  const safe = fn => (...a) => { if (!on || !X || X.state == 'closed') return; try { fn(...a) } catch (e) { console.warn('звук', e) } }
+  const W = 'wheel', E = 'epic', C = 'cast'
+  return {
+    attach, FX, SPELL, SCENE, HIT, bus,
+    on: () => on,
+    toggle() {
+      on = !on
+      try { localStorage.setItem('chess-sound', on ? 'on' : 'off') } catch (e) {}
+      if (on) wake()
+      if (X) out.gain.setTargetAtTime(on ? .7 : 0, X.currentTime, .02)
+      if (on) this.move()
+    },
+    move: safe(() => knock(0, .8)),
+    fx: safe(t => { // много одинаковых эффектов сразу - один звук
+      if (!FX[t] || X.currentTime - (last[t] || -1) < .07) return
+      last[t] = X.currentTime
+      FX[t]()
+    }),
+    spell: safe(id => SPELL[id]()),
+    cast: safe(() => { const b = bus(C); swish(b, 0, .5); swish(b, .3, .4); tone({ to: b, t: .7, f: 784, d: .9, g: .12 }); tone({ to: b, t: .7, f: 1175, d: .9, g: .1 }); noise({ to: b, t: 1.45, d: .4, a: .25, f: 600, f2: 4000, g: .35 }) }),
+    intro: safe(() => { const b = bus(E); swish(b, 0, .5); swish(b, .3, .5); for (const f of [98, 147, 196, 294]) tone({ to: b, t: .72, f: f, d: 1.5, type: 'triangle', g: .2 }); noise({ to: b, t: .72, d: 1.2, f: 5000, q: .5, g: .14 }); noise({ to: b, t: .9, d: .85, a: .75, f: 300, f2: 3500, g: .35 }) }),
+    scene: safe((id, h) => SCENE[id](bus(E), h)),
+    hit: safe(id => HIT[id](bus(E))),
+    ray: safe(() => { const b = bus(E); tone({ to: b, f: 1700, f2: 110, d: .3, type: 'sawtooth', lp: 3500, vib: [60, 200], g: .9 }); noise({ to: b, d: .18, f: 4500, f2: 900, g: 1.4 }); tone({ to: b, f: 120, f2: 40, d: .3, g: 1 }) }),
+    pop: safe(() => { const b = bus(E); tone({ to: b, f: 180, f2: 620, d: .14, g: 1.2 }); noise({ to: b, d: .18, f: 1600, f2: 400, g: 1.5 }) }),
+    wheel: safe(ms => { // щелчки замедляются вместе с колесом
+      const b = bus(W), s = ms / 1000
+      for (let i = 0; i < 38; i++) noise({ to: b, t: s * (1 - Math.pow(1 - i / 38, .42)), d: .03, f: 2400, q: 3, g: .5 })
+    }),
+    wheelEnd: safe(bad => bad ? notes([311, 262, 208, 156], .13, { type: 'sawtooth', lp: 900, g: .16 }) : notes([523, 659, 784], .09, { g: .2 })),
+    win: safe(() => { notes([523, 659, 784, 1047, 784, 1047], .14, { d: .7, g: .12 }); for (const f of [262, 330, 392, 523]) tone({ t: .84, f: f, d: 1.8, type: 'triangle', g: .13 }) }),
+    lose: safe(() => { notes([392, 370, 330, 262], .28, { d: .9, g: .1 }); tone({ t: 1.1, f: 65, f2: 41, d: 1.8, type: 'triangle', g: .2 }) }),
+    hush: (name, sec) => { try { hush(name, sec) } catch (e) {} },
+  }
+})()
+function toggleSound() { Snd.toggle(); drawSound() }
+function drawSound() {
+  document.querySelectorAll('.sndb').forEach(b => { b.textContent = (Snd.on() ? '🔊' : '🔇') + (b.classList.contains('ghost') ? (Snd.on() ? ' Звук включён' : ' Звук выключен') : ''); b.title = Snd.on() ? 'Выключить звук' : 'Включить звук' })
+}
 
 // ===== появление легенд: рисуем на canvas поверх доски =====
 const Epic = (() => {
@@ -2432,7 +2653,7 @@ const Epic = (() => {
         J.rays.forEach(([x, y], n) => {
           const t = u - 1500 - n * 330
           if (t < 0) return
-          if (!J.done[n]) { J.done[n] = 1; amp = 16; burst(x, y, 45, s * 8, () => ({ c: Math.random() < .5 ? '200,90,255' : '255,120,200' })) }
+          if (!J.done[n]) { J.done[n] = 1; amp = 16; Snd.ray(); burst(x, y, 45, s * 8, () => ({ c: Math.random() < .5 ? '200,90,255' : '255,120,200' })) }
           const k = 1 - seg(t, 60, 300)
           if (k > 0) for (const [lw, c] of [[.5, '#8a2be2'], [.26, '#e07bff'], [.1, '#fff']]) {
             g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = s * lw * k; g.lineCap = 'round'
@@ -2522,7 +2743,7 @@ const Epic = (() => {
           g.save(); g.translate(px, py); g.rotate((1 - up) * 4 + fly * 5); g.globalAlpha = 1 - seg(t, 580, 620) * .8
           g.drawImage(spell(e.id), -r / 2, -r / 2, r, r); g.restore()
           if (fly > 0) add({ x: px, y: py, r: 12, life: .4, c: '255,220,120' })
-          if (t > 590 && !J.done[n]) { J.done[n] = 1; amp = 12; if (e.p) burst(to[0], to[1], 40, s * 7, () => ({ c: Math.random() < .5 ? '60,240,190' : '255,220,120' })) }
+          if (t > 590 && !J.done[n]) { J.done[n] = 1; amp = 12; Snd.pop(); if (e.p) burst(to[0], to[1], 40, s * 7, () => ({ c: Math.random() < .5 ? '60,240,190' : '255,220,120' })) }
         })
         land(J, seg(after, 100, 1300), 3.6, '60,240,190')
       },
@@ -2583,8 +2804,9 @@ const Epic = (() => {
     g.clearRect(0, 0, W, H)
     const u = J.time - CARD
     if (u < 0) { dim('5,3,10', .8 * seg(J.time, 0, 300)); spot(W / 2, H / 2, Math.min(W, H) * .75, J.rgb, .5 * seg(J.time, 200, 900)); sparks(dt); return }
+    if (!J.sung) { J.sung = true; Snd.scene(J.id, J.hit / 1000) }
     J.scene.draw(J, u, dt)
-    if (u >= J.hit && !J.boomed) { J.boomed = true; J.scene.boom(J); J.title(); J.reveal(); if (job !== J) return }
+    if (u >= J.hit && !J.boomed) { J.boomed = true; J.scene.boom(J); Snd.hit(J.id); J.title(); J.reveal(true); if (job !== J) return }
     if (flash > 0) { dim(flashC, flash); flash = Math.max(0, flash - dt * 2.4) }
     const w = document.querySelector('.wrap')
     w.style.transform = amp > .5 ? 'translate(' + -R(0, amp).toFixed(1) + 'px,' + -R(0, amp).toFixed(1) + 'px)' /* только влево и вверх, чтобы не появлялась прокрутка */ : ''
@@ -2616,13 +2838,14 @@ const Epic = (() => {
       el.querySelector('#epicUi').innerHTML = '<div class="who">' + o.who + '</div><div class="fly">' + cardHtml(o.id).replace(/<\/div>$/, '<div class="hs-back rear"></div></div>') + '</div>'
       el.style.display = 'block'
       P = []; amp = 0; flash = 0
+      Snd.intro()
       // если система просит меньше движения, показываем только карту
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) J.quick = setTimeout(finish, CARD)
       else raf = requestAnimationFrame(frame)
     },
     stop() {
       cancelAnimationFrame(raf)
-      if (job) clearTimeout(job.quick)
+      if (job) { clearTimeout(job.quick); Snd.hush('epic', job.boomed && job.time > CARD + job.hit + job.scene.end - 100 ? .8 : .12) }
       job = null; P = []
       const el = document.getElementById('epic')
       el.style.display = 'none'; el.querySelector('#epicUi').innerHTML = ''
@@ -2672,6 +2895,7 @@ const NEWS = [
       '9 новых: Толчок, Марш, Свиток, Молот, Дымка, Карманник, Молния, Превращение, Воскрешение',
       'Редкости: обычная, редкая, эпическая, легендарная',
     ]],
+    ['🔊 Звук', ['Озвучены легенды, заклинания, ходы, рулетка и конец партии', 'Выключается кнопкой 🔊 в меню и в партии']],
     ['✨ Меню', ['Фигуры на доске сами разыгрывают партию', 'Показаны все легенды, нажми на них']],
   ] },
   { date: '26 декабря 2026', parts: [
@@ -2849,7 +3073,9 @@ function renderPanel() {
       '<div class="join"><input id="code" placeholder="код друга" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button class="gold" onclick="join(document.getElementById(\'code\').value)">Войти</button></div>' +
       '<button class="blue" onclick="local()">👥 Играть на одном устройстве</button>' +
       '<button class="ghost" onclick="openRules()">📖 Правила и фигуры</button>' +
-      '<button class="ghost" onclick="openNews()">📰 Что нового</button>'
+      '<button class="ghost" onclick="openNews()">📰 Что нового</button>' +
+      '<button class="ghost sndb" onclick="toggleSound()"></button>'
+    drawSound()
     return
   }
 
@@ -3000,7 +3226,7 @@ function renderPanel() {
 }
 
 // ===== экран победы =====
-let winT = null, winClosed = false
+let winT = null, winClosed = false, sungWin = null
 let WIN_DELAY = 900 // сначала даём доиграть эффекту последнего хода
 
 function updateWin() {
@@ -3021,6 +3247,7 @@ function showWin() {
   const who = w == 'w' ? 'Белые' : 'Чёрные'
   const title = mode == 'local' ? who + ' победили!' : (lost ? 'Ты проиграл 💀' : 'Ты победил!')
   el.className = lost ? 'lost' : ''
+  if (sungWin !== S) { sungWin = S; lost ? Snd.lose() : Snd.win() } // один раз за партию
   el.style.fontSize = document.getElementById('board').clientWidth / 24 + 'px'
   let h = '<div class="rays"></div>'
   const colors = lost ? ['#d9534f', '#777', '#999'] : ['#ffd54a', '#7fb24b', '#4ab3ff', '#ff6b9d', '#fff']
@@ -3038,7 +3265,7 @@ function showWin() {
 function closeWin(v) { winClosed = v; render() }
 
 // ===== анимации =====
-function playFx(list) {
+function playFx(list, quiet) { // quiet - главный звук уже сыграл, озвучиваем только взрывы и шары
   const box = document.getElementById('fx'), sz = document.getElementById('board').clientWidth / 8
   const flip = isFlipped()
   const pos = s => [(flip ? 7 - s[1] : s[1]) * sz, (flip ? 7 - s[0] : s[0]) * sz]
@@ -3050,6 +3277,7 @@ function playFx(list) {
     if (e.t == 'fire') at += 430
   }
   function show(e) {
+    if (!quiet || e.t == 'boom' || e.t == 'fire') Snd.fx(e.t)
     const d = document.createElement('div')
     d.className = 'fx fx-' + e.t
     let [x, y] = pos(e.s)
@@ -3124,14 +3352,17 @@ function rulesHtml() {
     h += '<p><b style="color:' + RAR[q].c + '">◆ ' + RAR[q].n + '</b></p>'
     for (const id in CARDS) if (CARDS[id].q == q) h += '<p><b>' + CARDS[id].n + (CARDS[id].nk ? ' 👑' : '') + '</b> - ' + CARDS[id].d + '</p>'
   }
-  h += '<p><b style="color:' + RAR[3].c + '">◆ Легенды</b>. Перед партией с картами каждый выбирает одну. Призвать её можно один раз, с ' + LEG_TURN + '-го своего хода, вместо обычного хода, на пустую клетку своей половины. При появлении короля легенда не трогает.</p>'
+  h += '<p><b style="color:' + RAR[3].c + '">◆ Легенды</b>. Перед партией с картами каждый тайно выбирает одну. Призвать её можно один раз, с ' + LEG_TURN + '-го своего хода, вместо обычного хода, на пустую клетку своей половины. При появлении короля легенда не трогает.</p>'
   for (const id in LEG) h += '<p>' + icon(id, 'w', 26) + ' <b>' + LEG[id].n + '</b> - ' + LEG[id].d + '</p>'
   document.getElementById('rules').innerHTML = h
 }
 
 rulesHtml()
 render()
+drawSound()
 if (location.hash.length > 1) join(location.hash.slice(1))
+// ссылку-приглашение вставили в уже открытую вкладку: страница не перезагружается, подключаемся сами
+window.addEventListener('hashchange', () => { if (phase == 'menu' && location.hash.length > 1) join(location.hash.slice(1)) })
 </script>
 </body>
 </html>
