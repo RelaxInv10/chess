@@ -403,6 +403,64 @@
   @media (min-width: 1100px) and (min-height: 501px) { .hs { --w: 122px; } }
   @media (max-width: 700px) { .hs { --w: min(104px, 29vw); } }
   @media (max-height: 500px) { .hs { --w: 92px; } }
+  /* ===== легенды ===== */
+  .hs-name { border-color: color-mix(in srgb, var(--r) 65%, #f2c65a); }
+  .hs-drg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform: translateZ(2.2em); filter: drop-shadow(0 .2em .25em #000a); }
+  .hs-cry { position: absolute; left: -.7em; top: -.7em; width: 3em; height: 3em; display: flex; align-items: center; justify-content: center; transform: translateZ(3em); }
+  .hs-cry::before { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); background: linear-gradient(150deg, #bfe6ff, #2f7de0 45%, #123a8a); }
+  .hs-cry b { position: relative; font-size: 1.5em; color: #fff; text-shadow: 0 0 .15em #000, 0 .08em .1em #000; }
+  .hs.lgd .hs-in { box-shadow: 0 .8em 1.6em #000c, 0 0 1.6em color-mix(in srgb, var(--c) 70%, #ffb300), inset 0 0 0 .12em #fff6, inset 0 0 0 .5em #b9791a, inset 0 0 0 .66em #ffe9a8; }
+  .hs.lgd.picked .hs-in { box-shadow: 0 0 0 4px #fff, 0 0 2em 4px var(--c), 0 0 4em #ffb300, inset 0 0 0 .5em #b9791a, inset 0 0 0 .66em #ffe9a8; }
+  .hs.lgd .hs-name { font-size: .98em; }
+  .lg-row { display: flex; align-items: center; gap: 18px; margin: 26px 4px 8px 8px; font-size: 13px; line-height: 1.4; perspective: 700px; }
+  .lg-row .hs { --w: 92px; }
+  .lg-row.big { margin: 22px 12px 22px 10px; } .lg-row.big .hs { --w: 128px; } .lg-row h3 { margin: 0 0 6px; }
+  .lg-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 18px; margin: 18px 4px 14px; perspective: 900px; }
+  .lg-grid .hs { --w: 104px; }
+  @media (max-width: 700px) {
+    .lg-grid { gap: 22px 16px; } .lg-grid .hs { --w: min(88px, 25vw); }
+    /* доска и кнопка на телефоне не помещаются вместе, поэтому кнопка держится внизу экрана */
+    .lg-go { position: fixed; left: 16px; right: 16px; bottom: calc(16px + var(--sab)); z-index: 20; padding: 14px; font-size: 18px; margin: 0; }
+  }
+  /* что заденет легенда и сама легенда на доске */
+  .zone::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--z) 65%, #0000) 0 6px, color-mix(in srgb, var(--z) 35%, #0000) 6px 12px); box-shadow: inset 0 0 0 2px var(--z); pointer-events: none; animation: zonep .7s ease-in-out infinite alternate; }
+  @keyframes zonep { from { opacity: .55; } }
+  .ghost { position: absolute; inset: 0; opacity: .75; }
+  .lgp .pi { filter: drop-shadow(0 0 5px var(--lc)) drop-shadow(0 0 2px #ffd54a); animation: lgp 1.6s ease-in-out infinite alternate; }
+  @keyframes lgp { to { filter: drop-shadow(0 0 9px var(--lc)) drop-shadow(0 0 4px #ffd54a); } }
+  .hzd .pi { opacity: .55; filter: blur(.6px) drop-shadow(0 0 5px #fff); }
+  .fx-haze { border-radius: 50%; background: radial-gradient(circle, #fff 0%, #cfe2f5aa 45%, #0000 72%); animation: poof .9s ease-out forwards; }
+  .fx-bolt { animation: boltf .7s steps(6) forwards; } .fx-bolt svg { position: absolute; bottom: 30%; left: 0; width: 100%; height: calc(var(--s) * 3); overflow: visible; filter: drop-shadow(0 0 8px #7db4ff); }
+  @keyframes boltf { 0%, 40% { opacity: 1; } 20% { opacity: .25; } 60% { opacity: .5; } 100% { opacity: 0; } }
+  .fx-fire { z-index: 3; border-radius: 50%; background: radial-gradient(circle, #fffde7 0%, #ffc53d 25%, #ff5a1f 48%, #0000 70%); animation: firefly .45s ease-in both; }
+  @keyframes firefly { from { transform: translate(var(--dx), var(--dy)) scale(.5); } to { transform: scale(1.3); } }
+  /* появление легенды */
+  #epic { position: fixed; inset: 0; z-index: 50; display: none; overflow: hidden; cursor: pointer; }
+  #epicCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #epicUi { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; perspective: 900px; pointer-events: none; }
+  #epic .who { margin-bottom: 34px; font-size: 20px; font-weight: 800; text-shadow: 0 2px 6px #000; animation: whof 1.7s both; }
+  @keyframes whof { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
+  #epic .fly { position: relative; transform-style: preserve-3d; animation: legin 1.75s cubic-bezier(.3,.9,.3,1) both; }
+  #epic .fly .hs { --w: min(260px, 58vw, 38vh); transform: none; }
+  #epic .fly .hs-in, #epic .fly .hs-back.rear, #epic .fly .hs-in *, #epic .fly .hs-in::after { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #epic .hs-back.rear { transform: rotateY(180deg); }
+  @keyframes legin { 0% { transform: translateY(80vh) rotateY(900deg) scale(.3); } 45% { transform: rotateY(0) scale(1.12); } 58% { transform: rotateY(-16deg) rotateX(8deg) scale(1); } 80% { transform: rotateY(14deg) rotateX(-6deg) scale(1.04); opacity: 1; filter: brightness(1); } 100% { transform: scale(2.4); opacity: 0; filter: brightness(3); } }
+  #epic .ttl { position: absolute; left: 0; right: 0; top: 12%; text-align: center; font-size: clamp(30px, 8vw, 84px); font-weight: 900; text-transform: uppercase; line-height: 1; color: #ffe9a8; -webkit-text-stroke: 2px #3a2206; paint-order: stroke fill; text-shadow: 0 .06em 0 #7a4a08, 0 0 .5em var(--c), 0 0 1em var(--c); pointer-events: none; animation: ttl 2.1s cubic-bezier(.1,1.4,.3,1) both; }
+  @keyframes ttl { 0% { transform: scale(4); opacity: 0; } 14% { transform: scale(1); opacity: 1; } 80% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
+  /* легенды на главном экране */
+  #legs { display: flex; justify-content: center; perspective: 1000px; pointer-events: none; }
+  #legs .slot { pointer-events: auto; position: relative; margin: 0 -5px; cursor: pointer; transform: translateY(var(--ty)) rotate(var(--ro)); transition: transform .25s; animation: legsIn .8s calc(var(--i) * .12s + .3s) cubic-bezier(.2,1.3,.4,1) backwards; }
+  #legs .hs { --w: 62px; animation: legsFl 3.2s calc(var(--i) * -.7s) ease-in-out infinite alternate; }
+  #legs .slot:hover { z-index: 3; transform: translateY(calc(var(--ty) - 26px)) scale(1.35); }
+  @keyframes legsIn { from { transform: translateY(60vh) rotate(40deg); opacity: 0; } }
+  @keyframes legsFl { from { transform: translateY(4px) rotateY(-14deg); } to { transform: translateY(-6px) rotateY(14deg); } }
+  @media (max-aspect-ratio: 6/5) { #legs { margin-top: auto; } }
+  @media (min-aspect-ratio: 6/5) {
+    #legs { position: fixed; right: calc(max(24px, 3vw) + var(--sar)); bottom: calc(34px + var(--sab)); }
+    #legs .hs { --w: clamp(56px, 8.6vw, 132px); } #legs .slot { margin: 0 .3vw; }
+  }
+  @media (max-height: 500px) { #legs .hs { --w: 58px; } #legs { bottom: 22px; } .lg-row .hs { --w: 76px; } }
+  @media (prefers-reduced-motion: reduce) { #legs .slot, #legs .hs, .lgp .pi { animation: none; } }
 </style>
 </head>
 <body>
@@ -411,6 +469,7 @@
   <canvas id="scene"></canvas>
   <div class="mui">
     <header><h1>Необычные <br>шахматы</h1><p>Бань. Покупай фигуры. Бери короля.</p></header>
+    <div id="legs"></div>
     <div class="card"><div id="mstat"></div><div id="menuBody"></div></div>
   </div>
 </div>
@@ -447,6 +506,7 @@
   </div>
 </div>
 <div id="cast"></div>
+<div id="epic"><canvas id="epicCv"></canvas><div id="epicUi"></div></div>
 <div id="promo"><div><b id="promoTitle"></b><br><br><span id="promoBtns"></span></div></div>
 
 <script>
@@ -517,12 +577,24 @@ function pieceSvg(t, c) {
     '<path d="M20 7.500L22.500 2l2.500 5.500-1 4h-3z" fill="#8e44ad"/>' +
     '<circle cx="8.500" cy="11.500" r="2" fill="#ffc107"/><circle cx="36.500" cy="11.500" r="2" fill="#ffc107"/><circle cx="22.500" cy="2.800" r="2" fill="#ffc107"/>' +
     '<path d="M22.500 28l3 4-3 4-3-4z" fill="#e53935"/>'
+  if (t == 'lava') s = BASE + '<path d="M9 31c-3-5 0-9 1-14 3 2 4 4 4 7 1-6 0-10 3-15 2 2 3 4 3 7 1-5 1-9 3-13 3 4 4 8 4 13 1-3 1-5 3-7 3 5 2 9 3 15 1-3 1-5 4-7 0 5 4 9 1 14-6 4-23 4-29 0z" fill="#ff7a1a" stroke="#7c1d05"/>' +
+    '<path d="M14 32c0-7 2-10 4-12l-2-4 4 2 2.500-4 2.500 4 4-2-2 4c2 2 4 5 4 12z"/><path d="M18.500 23.500l3 1.500-2.500 1zM26.500 23.500l-3 1.500 2.500 1z" fill="#ffd23d" stroke="none"/><path d="M18.500 28.500l2 1.500 2-1.500 2 1.500 2-1.500" fill="none" stroke="#ff7a1a"/>'
+  if (t == 'eye') s = BASE + '<path d="M14 32c-5-3-6-8-4-13M31 32c5-3 6-8 4-13M18 32c-2-3-3-5-3-8M27 32c2-3 3-5 3-8" fill="none" stroke="#7e22ce" stroke-width="2.600"/>' +
+    '<path d="M5 15c7-11 28-11 35 0-7 11-28 11-35 0z"/><circle cx="22.500" cy="15" r="6" fill="#d6246e"/><path d="M22.500 9.800c1.600 3.500 1.600 7 0 10.400-1.600-3.400-1.600-6.900 0-10.400z" fill="#12041c" stroke="none"/><circle cx="20" cy="12.500" r="1.200" fill="#fff" stroke="none"/>'
+  if (t == 'frost' || t == 'ash') {
+    const k = t == 'frost' ? '#38bdf8' : '#ff5a1f'
+    s = BASE + '<path d="M19 27C13 27 5 23 2 8c4 3 6 3 8 2 0 3 2 4 4 3 0 3 2 5 5 5zM26 27c6 0 14-4 17-19-4 3-6 3-8 2 0 3-2 4-4 3 0 3-2 5-5 5z" fill="' + k + '"/>' + BODY +
+      '<path d="M16 17L13 5l6 5 3.500-3 3.500 3 6-5-3 12c0 4-3 6-6.500 9-3.500-3-6.500-5-6.500-9z"/><path d="M18 14.500l3 2-2.500 1zM27 14.500l-3 2 2.500 1z" fill="' + k + '" stroke="none"/><path d="M20.500 21.500h4" stroke="' + k + '" fill="none"/>' +
+      (t == 'ash' ? '<path d="M19 31l2-4 1.500 3 1.500-3 2 4" fill="none" stroke="#ff5a1f"/>' : '<path d="M22.500 26v5M20.300 27.300l4.400 2.500M24.700 27.300l-4.400 2.500" fill="none" stroke="#38bdf8" stroke-width="1.200"/>')
+  }
+  if (t == 'chor') s = BASE + '<path d="M22.500 3C34 3 39 12 36 20c-2 6-6 6-5 12H14c1-6-3-6-5-12C6 12 11 3 22.500 3z"/><path d="M15 13c3-3.500 12-3.500 15 0-1.500 7-13.500 7-15 0z" fill="#7f1230"/><path d="M16.500 13l2 2.500 2-3 2 3 2-3 2 3 2-2.500" fill="none" stroke="#fff" stroke-width="1.200"/>' +
+    '<circle cx="14" cy="22" r="2.600" fill="#eafff8"/><circle cx="31" cy="22" r="2.600" fill="#eafff8"/><circle cx="22.500" cy="25.500" r="3" fill="#eafff8"/><circle cx="14" cy="22" r="1" fill="#0f766e" stroke="none"/><circle cx="31" cy="22" r="1" fill="#0f766e" stroke="none"/><circle cx="22.500" cy="25.500" r="1.300" fill="#7c3aed" stroke="none"/><circle cx="22.500" cy="7" r="1.800" fill="#3df0c0"/>'
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="' + F + '" stroke="#000" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' + s + '</g></svg>'
 }
 
 // ===== живое меню: 3D-сцена на чистом WebGL, без библиотек =====
 const Menu3D = (() => {
-  let gl, cv, U, statics = [], hero = [], raf = 0, inited = false, mx = 0, my = 0, sx = 0, sy = 0
+  let gl, cv, U, statics = [], hero = [], men = [], fxm = {}, raf = 0, inited = false, mx = 0, my = 0, sx = 0, sy = 0
   const IV = [.95, .9, .78], BK = [.2, .17, .24], GOLD = [1, .76, .18], RED = [.86, .18, .25], VIO = [.55, .24, .78], GRN = [.18, .65, .4]
 
   // ----- геометрия: каждая вершина это x,y,z,nx,ny,nz -----
@@ -592,6 +664,46 @@ const Menu3D = (() => {
   const king = () => lathe(BASE.concat([[.22, .65], [.15, 1.4], [.3, 1.43], [.3, 1.5], [.18, 1.56], [.28, 1.86], [.2, 1.91], [0, 1.93]]))
     .concat(box(-.055, 1.9, -.055, .055, 2.3, .055), box(-.15, 2.07, -.054, .15, 2.18, .054))
 
+  // ----- партия, которая идёт сама: [какая фигура, куда x, куда z] -----
+  const PLAY = [[4, 1.5, -.5], [11, -1.5, .5], [2, -.5, -.5], [6, -.5, -.5], [1, -2.5, -.5], [8, 2.5, -.5],
+    [1, -.5, -.5], [9, -.5, -.5], [5, 2.5, -.5], [7, .5, -1.5], [5, 2.5, -1.5], [10, -3.5, .5]]
+  const STEP = 1.45, GO = .75, HOLD = 2, BACK = 1.8, LOOP = PLAY.length * STEP + HOLD + BACK
+  const ease = k => k * k * (3 - 2 * k)
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // где каждая фигура в момент u и какие эффекты сейчас видны
+  function moment(u) {
+    const at = men.map(m => ({ x: m.x, z: m.z, y: 0, k: 1, spin: 0, gone: false }))
+    const marks = [], sparks = []
+    for (let i = 0; i < PLAY.length && u >= i * STEP; i++) {
+      const [id, x, z] = PLAY[i], a = at[id], t = u - i * STEP, k = ease(Math.min(1, t / GO))
+      const prey = at.find((o, j) => j != id && !o.gone && o.x == x && o.z == z)
+      if (t < GO + .55) marks.push([a.x, a.z], [x, z])
+      if (prey) {
+        const d = (t - GO * .7) / .9 // взятую фигуру подбрасывает и она растворяется
+        if (d > 0 && d < 1) {
+          for (let n = 0; n < 16; n++) {
+            const g = n / 16 * 2 * Math.PI, far = d * (1 + n % 3 * .35)
+            sparks.push([x + Math.cos(g) * far, .5 + Math.sin(d * Math.PI) * (.8 + n % 4 * .25), z + Math.sin(g) * far, 1.5 * (1 - d)])
+          }
+          prey.y = d * 2.6; prey.k = 1 - d; prey.spin = d * 9
+        }
+        if (d >= 1) prey.gone = true
+      }
+      a.y = Math.sin(k * Math.PI) * (prey ? 1.5 : .8)
+      a.x += (x - a.x) * k; a.z += (z - a.z) * k
+    }
+    // конец партии: фигуры разлетаются по местам, съеденные падают сверху
+    const r = (u - PLAY.length * STEP - HOLD) / BACK
+    if (r > 0) at.forEach((a, i) => {
+      const k = ease(Math.max(0, Math.min(1, r * 1.3 - i * .022))), m = men[i]
+      if (a.gone) { a.gone = k <= 0; a.x = m.x; a.z = m.z; a.y = (1 - k) * 5; a.k = 1; a.spin = 0; return }
+      a.y = Math.sin(k * Math.PI) * 1.2
+      a.x += (m.x - a.x) * k; a.z += (m.z - a.z) * k
+    })
+    return { at, marks, sparks }
+  }
+
   // ----- сцена -----
   function mesh(data, col, spec, rim, alpha) {
     const buf = gl.createBuffer()
@@ -600,23 +712,27 @@ const Menu3D = (() => {
     return { buf, n: data.length / 6, col, spec, rim, alpha: alpha == null ? 1 : alpha }
   }
   function build() {
-    let light = [], dark = [], shade = []
+    let light = [], dark = []
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
       const q = box(c - 4, -.04, r - 4, c - 3, 0, r - 3)
       if ((r + c) % 2) dark = dark.concat(q); else light = light.concat(q)
     }
     const set = [[king, 'w', .5, 2.5], [rook, 'w', -2.5, 2.5], [bishop, 'w', 2.5, 2.5], [pawn, 'w', -1.5, 1.5], [pawn, 'w', 1.5, 1.5], [pawn, 'w', 3.5, .5],
       [queen, 'b', -.5, -2.5], [king, 'b', .5, -2.5], [rook, 'b', 2.5, -2.5], [bishop, 'b', -2.5, -2.5], [pawn, 'b', -3.5, -.5], [pawn, 'b', -1.5, -1.5], [pawn, 'b', 1.5, -1.5]]
-    let white = [], black = []
-    for (const [f, col, x, z] of set) {
-      const m = move(f(), x, 0, z)
-      if (col == 'w') white = white.concat(m); else black = black.concat(m)
-      shade = shade.concat(move(lathe([[0, .006], [.52, .006]], 24), x, 0, z))
+    const made = new Map()
+    const model = (f, col) => {
+      if (!made.has(f.name + col)) made.set(f.name + col, mesh(f(), col == 'w' ? IV : BK, col == 'w' ? .55 : 1, col == 'w' ? .25 : .8))
+      return made.get(f.name + col)
+    }
+    men = set.map(([f, col, x, z]) => ({ mesh: model(f, col), x, z }))
+    fxm = {
+      shade: mesh(lathe([[0, .006], [.52, .006]], 24), [0, 0, 0], 0, 0, .35),
+      mark: mesh(box(-.49, 0, -.49, .49, .012, .49), [1, .82, .25], 0, 0, .5),
+      spark: mesh(ball(.07, 0, 0, 0), GOLD, 1, .6),
     }
     statics = [
       mesh(light, [.9, .9, .8], .15, 0), mesh(dark, [.42, .57, .3], .15, 0),
       mesh(box(-4.3, -.55, -4.3, 4.3, -.045, 4.3), [.33, .2, .11], .3, .2),
-      mesh(white, IV, .55, .25), mesh(black, BK, 1, .8), mesh(shade, [0, 0, 0], 0, 0, .35),
     ]
     // пешка-шут парит над центром доски
     const cone = a => move(tilt(lathe([[.13, 0], [.075, .2], [.012, .46]], 20), a), -Math.sin(a) * .08, 1.14, 0)
@@ -670,6 +786,7 @@ const Menu3D = (() => {
     return { x: 0, y: head.bottom, w: W, h: Math.max(160, card.top - head.bottom) }
   }
 
+  let start = null
   function frame(ms) {
     raf = requestAnimationFrame(frame)
     const t = ms / 1000, W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 1.75)
@@ -695,7 +812,17 @@ const Menu3D = (() => {
       }
     }
     draw(statics, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-    const a = t * .9, k = 1.55, c = Math.cos(a) * k, s = Math.sin(a) * k, y = .75 + Math.sin(t * 1.7) * .22
+    const place = (x, y, z, k, a) => { const c = Math.cos(a || 0) * k, s = Math.sin(a || 0) * k; return [c, 0, -s, 0, 0, k, 0, 0, s, 0, c, 0, x, y, z, 1] }
+    if (start == null) start = t
+    const M = moment(still ? 0 : (t - start) % LOOP)
+    for (const [x, z] of M.marks) draw([fxm.mark], place(x, 0, z, 1))
+    M.at.forEach((a, i) => {
+      if (a.gone) return
+      draw([fxm.shade], place(a.x, 0, a.z, a.k / (1 + a.y * .4)))
+      draw([men[i].mesh], place(a.x, a.y, a.z, a.k, a.spin))
+    })
+    for (const [x, y, z, k] of M.sparks) draw([fxm.spark], place(x, y, z, k))
+    const a = t * .9, k = 1.05, c = Math.cos(a) * k, s = Math.sin(a) * k, y = 2.55 + Math.sin(t * 1.7) * .15 // выше фигур, чтобы они проходили под шутом
     draw(hero, [c, 0, -s, 0, 0, k, 0, 0, s, 0, c, 0, 0, y, 0, 1])
   }
 
@@ -714,8 +841,9 @@ const Menu3D = (() => {
       if (!inited) { inited = true; sparks(); init() }
       if (gl && !raf) raf = requestAnimationFrame(frame)
     },
-    stop() { cancelAnimationFrame(raf); raf = 0 },
+    stop() { cancelAnimationFrame(raf); raf = 0; start = null }, // в следующий раз партия начнётся сначала
     running: () => !!raf, ok: () => !!gl,
+    moment, loop: LOOP,
   }
 })()
 
@@ -768,7 +896,7 @@ const ins = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8
 const other = c => c == 'w' ? 'b' : 'w'
 const myHalf = (r, col) => col == 'w' ? r >= 4 : r <= 3
 const pawnish = p => p.t == 'p' || p.t == 'kami' || p.t == 'para' || p.t == 'jest' || (p.t == 'evo' && p.st == 0)
-const val = x => x.t == 'evo' ? V[EVO_T[x.st]] : (V[x.t] != null ? V[x.t] : CUST[x.t].v)
+const val = x => x.t == 'evo' ? V[EVO_T[x.st]] : (V[x.t] != null ? V[x.t] : info(x.t).v)
 
 function newPiece(t, c) {
   const p = { t: t, c: c }
@@ -780,6 +908,7 @@ function newPiece(t, c) {
   if (t == 'snip' || t == 'ice') p.rl = -1
   if (t == 'pal') p.hp = 2
   if (t == 'gamb') p.cards = []
+  if (t == 'lava') p.ch = 3
   return p
 }
 
@@ -810,42 +939,98 @@ function initBoard() {
 }
 
 // ===== карты (режим включается в меню) =====
-// w - как часто выпадает, r - редкость для камня на карте
+// редкость: n - название, c - цвет камня, w - как часто выпадает
+const RAR = [
+  { n: 'Обычная', c: '#e8e8e8', w: 4 },
+  { n: 'Редкая', c: '#4aa8ff', w: 2 },
+  { n: 'Эпическая', c: '#c065ff', w: 1 },
+  { n: 'Легендарная', c: '#ff9d1f', w: 0 },
+]
+// q - редкость, two - нужны две клетки, nk - в этот ход короля брать нельзя
 const CARDS = {
-  shield: { n: 'Щит', w: 3, r: '#e8e8e8', c: '#c98a06', d: 'Твоя фигура выдержит один удар' },
-  freeze: { n: 'Мороз', w: 3, r: '#e8e8e8', c: '#1f8fc4', d: 'Замораживает врага на 1 ход. Короля нельзя' },
-  haste:  { n: 'Ускорение', w: 3, r: '#e8e8e8', c: '#c96f10', d: 'Сбрасывает перезарядку или сон твоей фигуры' },
-  scout:  { n: 'Разведка', w: 3, r: '#e8e8e8', c: '#7a55c7', d: 'Раскрывает, кто прячется под пешкой врага' },
-  cure:   { n: 'Антидот', w: 2, r: '#4aa8ff', c: '#3a8f3f', d: 'Снимает с твоей фигуры заражение и заморозку' },
-  wall:   { n: 'Стена', w: 2, r: '#4aa8ff', c: '#9c5530', d: 'Преграда на клетке на 3 хода противника' },
-  mine:   { n: 'Мина', w: 2, r: '#4aa8ff', c: '#b5332f', d: 'Скрытая ловушка на твоей половине. Королю не вредит' },
-  tele:   { n: 'Телепорт', w: 2, r: '#c065ff', c: '#4b36b8', d: 'Переносит твою фигуру по твоей половине. В этот ход короля брать нельзя' },
-  double: { n: 'Двойной ход', w: 1, r: '#ff9d1f', c: '#a87b00', d: 'Два хода подряд. В этот ход короля брать нельзя' },
+  shield: { n: 'Щит', q: 0, c: '#c98a06', d: 'Твоя фигура выдержит один удар' },
+  freeze: { n: 'Мороз', q: 0, c: '#1f8fc4', d: 'Замораживает врага на 1 ход. Короля нельзя' },
+  haste:  { n: 'Ускорение', q: 0, c: '#c96f10', d: 'Сбрасывает перезарядку или сон твоей фигуры' },
+  scout:  { n: 'Разведка', q: 0, c: '#7a55c7', d: 'Раскрывает, кто прячется под пешкой врага' },
+  push:   { n: 'Толчок', q: 0, two: 1, nk: 1, c: '#2f8f86', d: 'Сдвигает врага на соседнюю пустую клетку. Короля нельзя' },
+  march:  { n: 'Марш', q: 0, nk: 1, c: '#6f8f1f', d: 'Твоя пешка делает лишний шаг. На последнюю линию нельзя' },
+  scroll: { n: 'Свиток', q: 0, c: '#a5793a', d: 'Берёшь 2 карты. В руке не больше 3' },
+  cure:   { n: 'Антидот', q: 1, c: '#3a8f3f', d: 'Снимает с твоей фигуры заражение и заморозку' },
+  wall:   { n: 'Стена', q: 1, c: '#9c5530', d: 'Преграда на клетке на 3 хода противника' },
+  mine:   { n: 'Мина', q: 1, c: '#b5332f', d: 'Скрытая ловушка на твоей половине. Королю не вредит' },
+  hammer: { n: 'Молот', q: 1, nk: 1, c: '#5f6f86', d: 'Разбивает стену или щит врага' },
+  haze:   { n: 'Дымка', q: 1, c: '#5a7fa8', d: 'Враг 1 ход не может тронуть твою фигуру. Не для короля' },
+  pocket: { n: 'Карманник', q: 1, c: '#8a3f6b', d: 'Забираешь случайную карту соперника' },
+  tele:   { n: 'Телепорт', q: 2, two: 1, nk: 1, c: '#4b36b8', d: 'Переносит твою фигуру по твоей половине. Короля нельзя' },
+  double: { n: 'Двойной ход', q: 2, nk: 1, c: '#a87b00', d: 'Два хода подряд' },
+  bolt:   { n: 'Молния', q: 2, nk: 1, c: '#2d5fd0', d: 'Сжигает пешку врага' },
+  poly:   { n: 'Превращение', q: 2, c: '#c2458f', d: 'Конь или слон врага становится пешкой' },
+  raise:  { n: 'Воскрешение', q: 2, nk: 1, c: '#2f7d5b', d: 'Возвращает твою съеденную пешку на твою половину' },
 }
+const INSTANT = ['double', 'scroll', 'pocket'] // играются кнопкой, клетка не нужна
+
+// легендарные персонажи: каждый игрок выбирает одного перед партией
+const LEG_TURN = 10 // с какого своего хода можно призвать
+const LEG = {
+  lava:  { n: 'Владыка пламени', i: '🔥', v: 8, c: '#c2410c', s: 'Метеор сжигает врагов рядом. Потом 3 огненных шара',
+    d: 'при появлении метеор бьёт врагов на соседних клетках. Потом каждые 2 твоих хода сам бросает огненный шар в случайного врага. Не ходит, после 3 шаров выгорает' },
+  eye:   { n: 'Древнее Око', i: '👁️', v: 6, c: '#7e22ce', s: 'Луч по случайному врагу за каждые 2 погибшие фигуры, до 5',
+    d: 'при появлении бьёт лучами по случайным врагам: по одному лучу за каждые 2 погибшие фигуры (свои и чужие), максимум 5. Ходит как король' },
+  frost: { n: 'Ледяной дракон', i: '❄️', v: 8, c: '#0284c7', s: 'Замораживает врагов в квадрате 3×3, где выберешь',
+    d: 'при появлении замораживает врагов в квадрате 3×3, который ты выберешь. Летает через фигуры: прямо на 1-3 клетки, по диагонали на 1-2' },
+  chor:  { n: 'Хор Безумия', i: '🌀', v: 6, c: '#0f766e', s: 'Случайное заклинание за каждое твоё сыгранное, до 5',
+    d: 'при появлении читает случайные заклинания по случайным целям: по одному за каждую сыгранную тобой карту, максимум 5. Может задеть и своих. Ходит как король' },
+  ash:   { n: 'Пеплокрыл', i: '🐉', v: 10, c: '#991b1b', s: 'Выжигает всё в квадрате 4×4. Ты сбрасываешь карты',
+    d: 'при появлении выжигает вокруг себя квадрат 4×4, и врагов, и своих, а ты сбрасываешь все карты из руки. Летает через фигуры: прямо на 1-3 клетки, по диагонали на 1-2' },
+}
+const info = t => CUST[t] || LEG[t]
+
 const HAND = 3, DRAW_EVERY = 5
 const wallAt = (S, r, c) => S.walls.some(w => w.r == r && w.c == c)
 const emptySq = (S, r, c) => !S.B[r][c] && !wallAt(S, r, c)
 const looksPawn = p => !p.seen && (p.t == 'p' || disguised(p))
+const hazy = (S, p) => p.hz != null && S.ply <= p.hz // дымка: враг не может тронуть
+const frozen = (S, p) => p.fz != null && S.ply <= p.fz
+const lastRow = col => col == 'w' ? 0 : 7
 function squares(S, ok) {
   const res = []
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (ok(S.B[r][c], r, c)) res.push([r, c])
   return res
 }
+const homeSq = (S, col) => squares(S, (p, r, c) => emptySq(S, r, c) && myHalf(r, col))
+const pickRnd = (S, list) => list[Math.floor(rnd(S) * list.length)]
 
-// куда сейчас можно сыграть карту (from - уже выбранная фигура для телепорта)
+// куда можно столкнуть фигуру: пешку на последнюю линию нельзя, она бы там застряла
+function pushTo(S, r, c) {
+  const p = S.B[r][c]
+  return K.map(([dr, dc]) => [r + dr, c + dc]).filter(([a, b]) => ins(a, b) && emptySq(S, a, b) && !(pawnish(p) && a == lastRow(p.c)))
+}
+const canMarch = (S, p, r, c) => {
+  const a = r + (p.c == 'w' ? -1 : 1)
+  return pawnish(p) && !frozen(S, p) && ins(a, c) && a != lastRow(p.c) && emptySq(S, a, c)
+}
+const canPoly = (p, r) => (p.t == 'n' || p.t == 'b') && r != lastRow(p.c)
+
+// куда сейчас можно сыграть карту (from - уже выбранная фигура для телепорта и толчка)
 function cardTargets(S, col, id, from) {
-  const mine = p => p && p.c == col, foe = p => p && p.c != col
-  const home = (p, r, c) => emptySq(S, r, c) && myHalf(r, col)
+  const mine = p => p && p.c == col, foe = p => p && p.c != col && !hazy(S, p)
   if (id == 'shield') return squares(S, p => mine(p) && !(p.hp > 1))
-  if (id == 'freeze') return squares(S, p => foe(p) && p.t != 'k' && !(p.fz >= S.ply))
-  if (id == 'cure') return squares(S, p => mine(p) && (p.inf != null || p.fz >= S.ply))
+  if (id == 'freeze') return squares(S, p => foe(p) && p.t != 'k' && !frozen(S, p))
+  if (id == 'cure') return squares(S, p => mine(p) && (p.inf != null || frozen(S, p)))
   if (id == 'haste') return squares(S, p => mine(p) && (p.rl >= S.ply || p.sl >= S.ply))
-  if (id == 'scout') return squares(S, p => foe(p) && looksPawn(p))
+  if (id == 'scout') return squares(S, p => p && p.c != col && looksPawn(p))
+  if (id == 'push') return from ? pushTo(S, from[0], from[1]) : squares(S, (p, r, c) => foe(p) && p.t != 'k' && pushTo(S, r, c).length > 0)
+  if (id == 'march') return squares(S, (p, r, c) => mine(p) && canMarch(S, p, r, c))
   if (id == 'wall') return squares(S, (p, r, c) => emptySq(S, r, c))
-  if (id == 'mine') return squares(S, (p, r, c) => home(p, r, c) && !S.mines.some(m => m.r == r && m.c == c && m.col == col))
+  if (id == 'mine') return homeSq(S, col).filter(([r, c]) => !S.mines.some(m => m.r == r && m.c == c && m.col == col))
+  if (id == 'hammer') return squares(S, (p, r, c) => wallAt(S, r, c) || (foe(p) && p.hp > 1))
+  if (id == 'haze') return squares(S, p => mine(p) && p.t != 'k' && !hazy(S, p))
+  if (id == 'bolt') return squares(S, p => foe(p) && pawnish(p))
+  if (id == 'poly') return squares(S, (p, r) => foe(p) && canPoly(p, r))
+  if (id == 'raise') return S.lost[col].some(x => x.t == 'p') ? homeSq(S, col) : []
   if (id == 'tele') {
-    if (from) return squares(S, home)
-    return squares(S, home).length ? squares(S, p => mine(p) && p.t != 'k' && !(p.fz >= S.ply)) : []
+    const home = homeSq(S, col)
+    return from ? home : home.length ? squares(S, p => mine(p) && p.t != 'k' && !frozen(S, p)) : []
   }
   return []
 }
@@ -854,26 +1039,34 @@ function cardTargets(S, col, id, from) {
 function cardUseful(S, col, id) {
   const all = S.B.flat(), own = all.filter(p => p && p.c == col), foes = all.filter(p => p && p.c != col)
   if (id == 'shield') return own.some(p => !(p.hp > 1))
-  if (id == 'freeze') return foes.some(p => p.t != 'k')
+  if (id == 'freeze' || id == 'push') return foes.some(p => p.t != 'k')
   // паразит врага скрыт, поэтому смотрим только на то, что и так известно обоим
   if (id == 'cure') return own.some(p => p.t != 'k' || p.inf != null || p.fz >= S.ply) || foes.some(p => p.t == 'ice')
-  if (id == 'haste') return own.some(p => p.t == 'snip' || p.t == 'ice' || p.t == 'bers')
+  if (id == 'haste') return own.some(p => ['snip', 'ice', 'bers', 'lava'].includes(p.t))
   if (id == 'scout') return foes.some(looksPawn)
-  if (id == 'tele') return own.some(p => p.t != 'k') && squares(S, (p, r, c) => emptySq(S, r, c) && myHalf(r, col)).length > 0
+  if (id == 'march') return squares(S, (p, r) => p && p.c == col && pawnish(p) && r != lastRow(col) && r + (col == 'w' ? -1 : 1) != lastRow(col)).length > 0
+  if (id == 'hammer') return S.walls.length > 0 || foes.some(p => p.hp > 1)
+  if (id == 'haze') return own.some(p => p.t != 'k')
+  if (id == 'pocket') return S.hand[other(col)].length > 0
+  if (id == 'bolt') return foes.some(pawnish)
+  if (id == 'poly') return squares(S, (p, r) => p && p.c != col && canPoly(p, r)).length > 0
+  if (id == 'raise') return S.lost[col].some(x => x.t == 'p') && homeSq(S, col).length > 0
+  if (id == 'tele') return own.some(p => p.t != 'k') && homeSq(S, col).length > 0
   if (id == 'wall') return squares(S, (p, r, c) => emptySq(S, r, c)).length > 0
-  if (id == 'mine') return foes.some(p => p.t != 'k') && squares(S, (p, r, c) => emptySq(S, r, c) && myHalf(r, col)).length > 0
+  if (id == 'mine') return foes.some(p => p.t != 'k') && homeSq(S, col).length > 0
   return true
 }
 
 // случайная полезная карта, которой ещё нет в руке (общий генератор: у обоих игроков одна и та же)
-function pickCard(S, col) {
-  const pool = Object.keys(CARDS).filter(id => !S.hand[col].includes(id) && cardUseful(S, col, id))
-  let x = rnd(S) * pool.reduce((s, id) => s + CARDS[id].w, 0)
-  return pool.find(id => (x -= CARDS[id].w) < 0) || null
+function pickCard(S, col, not) {
+  const pool = Object.keys(CARDS).filter(id => id != not && !S.hand[col].includes(id) && cardUseful(S, col, id))
+  const w = id => RAR[CARDS[id].q].w
+  let x = rnd(S) * pool.reduce((s, id) => s + w(id), 0)
+  return pool.find(id => (x -= w(id)) < 0) || null
 }
-function drawCard(S, col) {
+function drawCard(S, col, not) {
   if (S.hand[col].length >= HAND) return
-  const id = pickCard(S, col)
+  const id = pickCard(S, col, not)
   if (id) S.hand[col].push(id)
 }
 // карта стала бесполезной (например, погиб снайпер): меняем её на другую
@@ -889,48 +1082,172 @@ function refreshHand(S, col) {
 }
 
 function freezePiece(S, q) {
-  q.fz = S.ply + 1
+  q.fz = S.ply + (q.c == S.turn ? 2 : 1) // фигура пропустит свой ближайший ход
   delete q.frl; delete q.fsl
   // пока фигура заморожена, отсчёт не идёт: сдвигаем перезарядку и сон на пропущенный ход
   if (q.rl > S.ply) { q.rl += 2; q.frl = 1 }
   if (q.sl > S.ply) { q.sl += 2; q.fsl = 1 }
 }
 
+const hasSq = (list, s) => isSq(s) && list.some(x => x[0] == s[0] && x[1] == s[1])
 function cardOk(S, col, a) {
   if (!S.on || S.win || S.turn != col || S.played || !a || typeof a.id != 'string' || !S.hand[col].includes(a.id)) return false
-  if (a.id == 'double') return true
-  const has = (list, s) => isSq(s) && list.some(x => x[0] == s[0] && x[1] == s[1])
-  if (!has(cardTargets(S, col, a.id), a.t)) return false
-  return a.id != 'tele' || has(cardTargets(S, col, a.id, a.t), a.t2)
+  if (a.id == 'pocket') return S.hand[other(col)].length > 0
+  if (INSTANT.includes(a.id)) return true
+  if (!hasSq(cardTargets(S, col, a.id), a.t)) return false
+  return !CARDS[a.id].two || hasSq(cardTargets(S, col, a.id, a.t), a.t2)
+}
+
+// само действие заклинания; цель может быть любого цвета (Хор Безумия бьёт наугад)
+function castSpell(S, col, id, t, t2) {
+  const B = S.B, p = t ? B[t[0]][t[1]] : null, fx = (k, s) => S.fx.push({ t: k, s: s })
+  const go = to => { B[t[0]][t[1]] = null; B[to[0]][to[1]] = p }
+  if (id == 'shield') { p.hp = 2; p.cs = 1; fx('shield', t) }
+  if (id == 'freeze') { freezePiece(S, p); fx('freeze', t) }
+  if (id == 'cure') {
+    if (frozen(S, p)) { if (p.frl) p.rl -= 2; if (p.fsl) p.sl -= 2; delete p.fz }
+    delete p.frl; delete p.fsl; delete p.inf
+    fx('rev', t)
+  }
+  if (id == 'haste') { if (p.rl != null) p.rl = -1; if (p.sl != null) p.sl = -1; delete p.frl; delete p.fsl; fx('evo', t) }
+  if (id == 'scout') {
+    S.note = '🔍 Разведка: это ' + (disguised(p) ? CUST[p.t].n : 'обычная пешка')
+    p.seen = 1
+    fx('swap', t)
+  }
+  if (id == 'push') { go(t2); fx('swap', t); fx('swap', t2); tripMine(S, t2) }
+  if (id == 'march') { const to = [t[0] + (p.c == 'w' ? -1 : 1), t[1]]; go(to); fx('rev', to); tripMine(S, to) }
+  if (id == 'scroll') { drawCard(S, col, 'scroll'); drawCard(S, col, 'scroll') }
+  if (id == 'wall') { S.walls.push({ r: t[0], c: t[1], end: S.ply + 5 }); fx('rev', t) }
+  if (id == 'mine') S.mines.push({ r: t[0], c: t[1], col: col }) // без эффекта: враг не должен знать клетку
+  if (id == 'hammer') {
+    if (p) { breakShield(p); fx('shield', t) }
+    else { S.walls = S.walls.filter(w => w.r != t[0] || w.c != t[1]); fx('die', t) }
+  }
+  if (id == 'haze') { p.hz = S.ply + (p.c == S.turn ? 1 : 2); fx('haze', t) }
+  if (id == 'pocket') {
+    const H = S.hand[other(col)], got = H.splice(Math.floor(rnd(S) * H.length), 1)[0]
+    S.hand[col].push(got)
+    S.note = '🧤 Карманник украл карту «' + CARDS[got].n + '»'
+  }
+  if (id == 'tele') { go(t2); fx('swap', t); fx('swap', t2) }
+  if (id == 'double') S.extra = 1
+  if (id == 'bolt') { fx('bolt', t); damage(S, t[0], t[1]) }
+  if (id == 'poly') { p.t = 'p'; p.seen = 1; fx('swap', t); fx('evo', t) }
+  if (id == 'raise') { S.lost[col].splice(S.lost[col].findIndex(x => x.t == 'p'), 1); B[t[0]][t[1]] = newPiece('p', col); fx('rev', t) }
 }
 
 // a = { id, t:[r,c], t2:[r,c] }; карта не заканчивает ход
 function playCard(S, col, a) {
-  const B = S.B, id = a.id, p = a.t ? B[a.t[0]][a.t[1]] : null
-  S.hand[col].splice(S.hand[col].indexOf(id), 1)
+  S.hand[col].splice(S.hand[col].indexOf(a.id), 1)
   S.played = true; S.note = null; S.swapped = null; S.skip = null
-  if (id == 'shield') { p.hp = 2; p.cs = 1; S.fx.push({ t: 'shield', s: a.t }) }
-  if (id == 'freeze') { freezePiece(S, p); S.fx.push({ t: 'freeze', s: a.t }) }
-  if (id == 'cure') {
-    if (p.fz >= S.ply) { if (p.frl) p.rl -= 2; if (p.fsl) p.sl -= 2; delete p.fz }
-    delete p.frl; delete p.fsl; delete p.inf
-    S.fx.push({ t: 'rev', s: a.t })
-  }
-  if (id == 'haste') { if (p.rl != null) p.rl = -1; if (p.sl != null) p.sl = -1; S.fx.push({ t: 'evo', s: a.t }) }
-  if (id == 'scout') {
-    S.note = '🔍 Разведка: это ' + (disguised(p) ? CUST[p.t].n : 'обычная пешка')
-    p.seen = 1
-    S.fx.push({ t: 'swap', s: a.t })
-  }
-  if (id == 'tele') {
-    B[a.t2[0]][a.t2[1]] = p; B[a.t[0]][a.t[1]] = null
-    S.noKing = true
-    S.fx.push({ t: 'swap', s: a.t }, { t: 'swap', s: a.t2 })
-  }
-  if (id == 'wall') { S.walls.push({ r: a.t[0], c: a.t[1], end: S.ply + 5 }); S.fx.push({ t: 'rev', s: a.t }) }
-  if (id == 'mine') S.mines.push({ r: a.t[0], c: a.t[1], col: col }) // без эффекта: враг не должен знать клетку
-  if (id == 'double') { S.extra = 1; S.noKing = true }
+  S.cast[col]++
+  castSpell(S, col, a.id, a.t, a.t2)
+  if (CARDS[a.id].nk) S.noKing = true
   if (!canAct(S)) { S.skip = S.turn; passTurn(S) } // после карты ходить нечем
+}
+
+// ===== легенды =====
+const legReady = (S, col) => !!(S.on && S.leg[col] && S.done[col] >= LEG_TURN - 1)
+const canSummon = S => legReady(S, S.turn) && homeSq(S, S.turn).length > 0
+const icy = (S, p, col) => p && p.c != col && p.t != 'k' && !hazy(S, p) && !frozen(S, p)
+
+// клетки, которые заденет легенда; at - куда её ставят
+function legZone(id, col, at, t2) {
+  const box = (r0, r1, c0, c1) => {
+    const z = []
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (ins(r, c)) z.push([r, c])
+    return z
+  }
+  const [r, c] = at
+  if (id == 'lava') return box(r - 1, r + 1, c - 1, c + 1)
+  if (id == 'frost') return t2 ? box(t2[0] - 1, t2[0] + 1, t2[1] - 1, t2[1] + 1) : []
+  if (id == 'ash') { // 4x4: на 2 клетки вперёд, на 1 назад, вбок длиннее в сторону середины доски
+    const r0 = col == 'w' ? r - 2 : r - 1, c0 = c <= 3 ? c - 1 : c - 2
+    return box(r0, r0 + 3, c0, c0 + 3)
+  }
+  return []
+}
+// куда ледяной дракон может дохнуть: где есть кого морозить, а если никого - куда угодно
+function frostSq(S, col) {
+  const good = squares(S, (p, r, c) => legZone('frost', col, [r, c], [r, c]).some(([a, b]) => icy(S, S.B[a][b], col)))
+  return good.length ? good : squares(S, () => true)
+}
+function legendOk(S, col, a) {
+  if (!a || S.win || S.turn != col || !legReady(S, col) || a.id !== S.leg[col] || !hasSq(homeSq(S, col), a.t)) return false
+  return a.id != 'frost' || hasSq(frostSq(S, col), a.t2)
+}
+
+// случайная цель для заклинания Хора: любая подходящая фигура, своя или чужая
+function wildTargets(S, col, id) {
+  const soft = p => p && p.t != 'k' && !hazy(S, p)
+  if (id == 'freeze') return squares(S, p => soft(p) && !frozen(S, p))
+  if (id == 'push') return squares(S, (p, r, c) => soft(p) && pushTo(S, r, c).length > 0)
+  if (id == 'hammer') return squares(S, (p, r, c) => wallAt(S, r, c) || (p && !hazy(S, p) && p.hp > 1))
+  if (id == 'bolt') return squares(S, p => soft(p) && pawnish(p))
+  if (id == 'poly') return squares(S, (p, r) => soft(p) && canPoly(p, r))
+  if (id == 'tele') return squares(S, p => soft(p) && homeSq(S, p.c).length > 0)
+  if (['wall', 'mine', 'raise'].includes(id)) return cardTargets(S, col, id)
+  return cardTargets(S, 'w', id).concat(cardTargets(S, 'b', id))
+}
+function wildSpell(S, col) {
+  const ids = Object.keys(CARDS).filter(id => !INSTANT.includes(id) && wildTargets(S, col, id).length)
+  if (!ids.length) return null
+  const id = pickRnd(S, ids), t = pickRnd(S, wildTargets(S, col, id)), p = S.B[t[0]][t[1]]
+  const t2 = id == 'push' ? pickRnd(S, pushTo(S, t[0], t[1])) : id == 'tele' ? pickRnd(S, homeSq(S, p.c)) : null
+  S.fx.push({ t: 'spell', id: id, s: id == 'mine' ? null : t }) // где мина, враг знать не должен
+  castSpell(S, col, id, t, t2)
+  return id
+}
+
+// призыв вместо обычного хода: a = { id, t:[r,c], t2:[r,c] }
+function playLegend(S, col, a) {
+  const [r, c] = a.t, B = S.B, id = a.id, p = newPiece(id, col)
+  S.leg[col] = null
+  let note = null
+  // удары идут до того, как легенда встанет на доску: взрыв камикадзе рядом её не заденет
+  if (id == 'lava') {
+    for (const [x, y] of legZone(id, col, a.t)) if (B[x][y] && B[x][y].c != col && B[x][y].t != 'k') damage(S, x, y)
+    p.rl = S.ply + 4
+  }
+  if (id == 'eye') for (let n = Math.min(5, Math.floor(S.dead / 2)); n > 0; n--) {
+    const list = squares(S, q => q && q.c != col && q.t != 'k' && !hazy(S, q))
+    if (!list.length) break
+    const s = pickRnd(S, list)
+    S.fx.push({ t: 'ray', s: s })
+    damage(S, s[0], s[1])
+  }
+  if (id == 'frost') for (const [x, y] of legZone(id, col, a.t, a.t2)) if (icy(S, B[x][y], col)) { freezePiece(S, B[x][y]); S.fx.push({ t: 'freeze', s: [x, y] }) }
+  if (id == 'ash') {
+    for (const [x, y] of legZone(id, col, a.t)) if (B[x][y] && B[x][y].t != 'k') damage(S, x, y)
+    S.hand[col] = []
+  }
+  B[r][c] = p
+  if (id == 'chor') { // а Хор уже на доске: безумие может задеть и его
+    const got = []
+    for (let n = Math.min(5, S.cast[col]); n > 0; n--) { const x = wildSpell(S, col); if (x) got.push(CARDS[x].n) }
+    note = '🌀 Хор Безумия: ' + (got.join(', ') || 'тишина, карт ещё не было')
+  }
+  S.last = [a.t]
+  finishMove(S)
+  S.note = note
+}
+
+// Владыка пламени: в конце своего хода бросает шар, если пора
+function lavaFire(S) {
+  for (const [r, c] of squares(S, p => p && p.t == 'lava' && p.c == S.turn)) {
+    const p = S.B[r][c]
+    if (!p || p.t != 'lava' || frozen(S, p) || S.ply < p.rl) continue
+    const list = squares(S, q => q && q.c != p.c && q.t != 'k' && !hazy(S, q))
+    if (list.length) {
+      const s = pickRnd(S, list)
+      S.fx.push({ t: 'fire', f: [r, c], s: s })
+      damage(S, s[0], s[1])
+    }
+    p.rl = S.ply + 4
+    p.ch--
+    if (p.ch <= 0 && S.B[r][c] === p) { S.B[r][c] = null; S.fx.push({ t: 'die', s: [r, c] }) } // выгорел
+  }
 }
 
 // мина срабатывает, когда вражеская фигура встаёт на клетку
@@ -954,10 +1271,10 @@ function breakShield(q) {
 // k: m - ход/взятие, wq - оборотень ферзём, sw - обмен мага, sh - выстрел, fz - заморозка, rv - воскрешение, bt - укус паразита
 function moves(S, r, c) {
   const B = S.B, p = B[r][c], res = []
-  if (p.fz != null && S.ply <= p.fz) return res // заморожен
+  if (frozen(S, p)) return res
   const add = (a, b, k) => res.push({ to: [a, b], k: k })
   const free = (a, b) => ins(a, b) && emptySq(S, a, b)
-  const enemy = (a, b) => ins(a, b) && B[a][b] && B[a][b].c != p.c
+  const enemy = (a, b) => ins(a, b) && B[a][b] && B[a][b].c != p.c && !hazy(S, B[a][b])
   function jump(offs, noKing, k) {
     for (const [dr, dc] of offs) {
       const a = r + dr, b = c + dc
@@ -970,7 +1287,7 @@ function moves(S, r, c) {
       let a = r + dr, b = c + dc, n = 0
       while (ins(a, b) && !wallAt(S, a, b) && n < (max || 8)) {
         if (!B[a][b]) add(a, b, k)
-        else { if (B[a][b].c != p.c) add(a, b, k); break }
+        else { if (enemy(a, b)) add(a, b, k); break }
         a += dr; b += dc; n++
       }
     }
@@ -987,7 +1304,7 @@ function moves(S, r, c) {
   }
 
   const t = p.t
-  if (t == 'k') jump(K)
+  if (t == 'k' || t == 'eye' || t == 'chor') jump(K)
   if (t == 'q') slide(QD, 'm')
   if (t == 'r') slide(RD, 'm')
   if (t == 'b') slide(BD, 'm')
@@ -1025,7 +1342,7 @@ function moves(S, r, c) {
   }
   if (t == 'cham') { slide(BD, 'm'); if (free(r + d, c)) add(r + d, c, 'm') }
   if (t == 'pal') slide(QD, 'm', 2)
-  if (t == 'drag') {
+  if (t == 'drag' || t == 'frost' || t == 'ash') {
     for (const [dr, dc] of QD) for (let n = 1; n <= (dr && dc ? 2 : 3); n++) { // диагонали 2, прямые 3
       const a = r + dr * n, b = c + dc * n
       if (free(a, b) || enemy(a, b)) add(a, b, 'm')
@@ -1060,6 +1377,7 @@ function kill(S, r, c) {
   const p = S.B[r][c]
   S.fx.push({ t: 'die', s: [r, c] })
   S.lost[p.c].push({ t: p.t, st: p.st })
+  S.dead++
   S.B[r][c] = null
   if (p.t == 'k' && !S.win) S.win = other(p.c)
 }
@@ -1068,6 +1386,7 @@ function kill(S, r, c) {
 function damage(S, r, c) {
   const p = S.B[r][c]
   if (!p) return
+  if (hazy(S, p)) { S.fx.push({ t: 'haze', s: [r, c] }); return }
   if (p.hp > 1) { breakShield(p); S.fx.push({ t: 'shield', s: [r, c] }); return }
   kill(S, r, c)
   if (p.t == 'kami') explode(S, r, c)
@@ -1096,8 +1415,8 @@ function attack(S, f, t) {
   return false
 }
 
-// a = { f:[r,c], t:[r,c], k, ch:[[r,c],...], pr:'q' }
-function apply(S, a) {
+// a = { f:[r,c], t:[r,c], k, ch:[[r,c],...], pr:'q' }; mid - только взятие, без конца хода (для цепочки берсерка)
+function apply(S, a, mid) {
   const B = S.B, [r, c] = a.f, [r2, c2] = a.t, p = B[r][c]
   if (a.k == 'sw') {
     B[r][c] = B[r2][c2]; B[r2][c2] = p
@@ -1150,7 +1469,12 @@ function apply(S, a) {
       S.fx.push({ t: 'evo', s: pos })
     }
   }
+  if (mid) return
   S.last = [a.f, a.t].concat(a.ch || [])
+  finishMove(S)
+}
+
+function finishMove(S) {
   S.skip = null; S.note = null; S.swapped = null
   if (S.extra > 0 && !S.win) { S.extra--; if (canAct(S)) return } // двойной ход: тот же игрок ходит ещё раз
   passTurn(S)
@@ -1162,10 +1486,11 @@ function passTurn(S) {
   for (let n = 0; n < 6 && !S.win && !canAct(S); n++) { S.skip = S.turn; endTurn(S) }
 }
 
-const canAct = S => S.B.some((row, i) => row.some((p, j) => p && p.c == S.turn && moves(S, i, j).length > 0))
+const canAct = S => canSummon(S) || S.B.some((row, i) => row.some((p, j) => p && p.c == S.turn && moves(S, i, j).length > 0))
 
 function endTurn(S) {
   const B = S.B
+  if (S.on && !S.win) lavaFire(S)
   if (S.on && ++S.done[S.turn] % DRAW_EVERY == 0) drawCard(S, S.turn)
   S.played = false; S.noKing = false; S.extra = 0
   S.ply++
@@ -1203,10 +1528,10 @@ function snap() { hist.push(shot()) }
 const cur = () => view == null ? hist.length - 1 : view
 
 function goHist(n) {
-  if (phase != 'play' || chain || spin) return
+  if (phase != 'play' || chain || spin || hold) return
   n = Math.max(0, Math.min(hist.length - 1, n))
   view = n == hist.length - 1 ? null : n
-  sel = null; opts = []; abil = null; card = cardFrom = null
+  sel = null; opts = []; abil = null; card = cardFrom = null; lg = null
   render()
 }
 
@@ -1214,12 +1539,14 @@ function togglePeek() { peek = !peek; render() }
 
 function newGame() {
   S = { B: initBoard(), turn: 'w', ply: 0, win: null, last: [], lost: { w: [], b: [] }, fx: [], rs: 0,
-    on: gameCards, hand: { w: [], b: [] }, done: { w: 0, b: 0 }, walls: [], mines: [] }
+    on: gameCards, hand: { w: [], b: [] }, done: { w: 0, b: 0 }, walls: [], mines: [],
+    leg: { w: null, b: null }, cast: { w: 0, b: 0 }, dead: 0 }
   sec = { w: null, b: null }; hashOf = { w: null, b: null }; revealed = false
   picks = { w: [], b: [] }
   ready = { w: false, b: false }
   setupColor = mode == 'local' ? 'w' : me
   pend = null; sel = null; opts = []; chain = null; warn = ''
+  legPick = { w: null, b: null }; legStep = false
   clearTimeout(flipT); hist = []; view = null; peek = false; cancelSpin()
   side = setupColor
   ban = { w: null, b: null }; winClosed = false
@@ -1237,6 +1564,7 @@ function startPlay() {
     for (const x of picks[col]) S.B[x.r][x.c] = place(S.B[x.r][x.c], x.t, col)
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++)
     if (S.B[i][j] && S.B[i][j].t == 'gamb') deal(S, S.B[i][j])
+  if (S.on) S.leg = Object.assign({}, legPick)
   if (S.on) for (const col of ['w', 'b']) { drawCard(S, col); drawCard(S, col) }
   phase = 'play'
   side = 'w'
@@ -1338,6 +1666,8 @@ function onMsg(m) {
     }
     if (m.type == 'ready' && phase == 'setup' && !ready[opp]) {
       if (!picksOk(m.picks, opp) || typeof m.commit != 'string' || m.commit.length != 64) return cheat()
+      if (S.on && (typeof m.leg != 'string' || !LEG.hasOwnProperty(m.leg))) return cheat()
+      legPick[opp] = S.on ? m.leg : null
       picks[opp] = m.picks.map(x => ({ r: x.r, c: x.c, t: x.t })); ready[opp] = true
       hashOf[opp] = m.commit
       reveal()
@@ -1351,8 +1681,14 @@ function onMsg(m) {
       gameCards = S.on = m.cards === true
       render()
     }
+    if (m.type == 'leg' && phase == 'play') {
+      if (!legendOk(S, opp, m.a)) return cheat()
+      endSpin(); endLegend(); endCast()
+      warn = ''
+      runLegend(opp, { id: m.a.id, t: m.a.t, t2: m.a.id == 'frost' ? m.a.t2 : undefined })
+    }
     if (m.type == 'card' && phase == 'play') {
-      endSpin()
+      endSpin(); endLegend()
       if (!cardOk(S, opp, m.a)) return cheat()
       warn = ''
       runCard(opp, { id: m.a.id, t: m.a.t, t2: m.a.t2 })
@@ -1360,7 +1696,7 @@ function onMsg(m) {
     if (m.type == 'act' && phase == 'play') {
       const a = m.a
       if (!moveOk(a, opp)) return cheat()
-      endSpin()
+      endSpin(); endLegend()
       warn = ''
       apply(S, { f: a.f, t: a.t, k: a.k, ch: a.ch || [], pr: a.pr })
       snap()
@@ -1439,9 +1775,10 @@ function clickSq(r, c) {
   if (phase == 'setup') return clickSetup(r, c)
   if (phase != 'play') return
   if (view != null) return goHist(hist.length - 1)
-  if (gone || spin || S.win || !myTurn()) return
+  if (gone || spin || hold || S.win || !myTurn()) return
   if (mode == 'local' && side != S.turn) return // ждём, пока доска повернётся
   if (document.getElementById('promo').style.display == 'flex') return
+  if (lg && legClick(r, c)) return
   if (card && cardClick(r, c)) return
 
   if (chain) {
@@ -1465,7 +1802,7 @@ function clickSq(r, c) {
 
 // кнопка способности (некромант, ледяной маг)
 function toggleAbil(k) {
-  card = cardFrom = null
+  card = cardFrom = null; lg = null
   abil = abil == k ? null : k
   opts = moves(S, sel[0], sel[1]).filter(x => abil ? x.k == abil : !isAbil(x.k))
   render()
@@ -1503,14 +1840,14 @@ function chainTargets(chain0) {
   const chain = chain0 || window.chain
   if (chain.ch.length >= 1) return []
   const T = JSON.parse(JSON.stringify(S))
-  apply(T, chain)
+  apply(T, chain, true)
   const pos = chain.ch.length ? chain.ch[chain.ch.length - 1] : chain.t
   const b = T.B[pos[0]][pos[1]]
   if (!b || b.t != 'bers' || b.c != S.turn) return []
   const res = []
   for (const [dr, dc] of K) {
     const x = pos[0] + dr, y = pos[1] + dc
-    if (ins(x, y) && T.B[x][y] && T.B[x][y].c != b.c && T.B[x][y].t != 'k') res.push([x, y])
+    if (ins(x, y) && T.B[x][y] && T.B[x][y].c != b.c && T.B[x][y].t != 'k' && !hazy(T, T.B[x][y])) res.push([x, y])
   }
   return res
 }
@@ -1539,7 +1876,7 @@ function commit(a) {
   apply(S, a)
   snap()
   if (mode != 'local') send({ type: 'act', a: a })
-  sel = null; opts = []; chain = null; abil = null; peek = false; showHand = false; card = cardFrom = null
+  sel = null; opts = []; chain = null; abil = null; peek = false; showHand = false; card = cardFrom = null; lg = null
   // на одном устройстве поворачиваем доску к тому, чей ход
   present(S.fx.splice(0), () => {
     if (mode != 'local' || S.win) return
@@ -1561,7 +1898,7 @@ function present(fx, after) {
   render()
   const el = document.getElementById('spin')
   el.style.fontSize = document.getElementById('board').clientWidth / 24 + 'px'
-  const name = STDN[e.a] || CUST[e.a].n
+  const name = STDN[e.a] || info(e.a).n
   let w = ''
   for (let i = 0; i < 8; i++) w += '<span style="transform:rotate(' + (i * 45 + 22.5) + 'deg)"><b>' + (i % 2 ? '⚔️' : '💀') + '</b></span>'
   el.innerHTML = '<h3>🤡 Шут крутит рулетку!</h3><div class="vs">' + icon(e.a, e.c) + ' против ' + icon('jest', e.d) + '</div>' +
@@ -1584,6 +1921,10 @@ function present(fx, after) {
 }
 
 function cancelSpin() {
+  cancelLegend()
+  stopSpin()
+}
+function stopSpin() {
   clearTimeout(spinT); spin = null
   const el = document.getElementById('spin')
   el.style.display = 'none'; el.innerHTML = ''
@@ -1592,7 +1933,7 @@ function cancelSpin() {
 function endSpin() {
   if (!spin) return
   const s0 = spin
-  cancelSpin()
+  stopSpin()
   render()
   if (s0.after) s0.after()
   playFx(s0.fx)
@@ -1652,6 +1993,8 @@ function choose(t) {
 function resetPicks() { picks[setupColor] = []; pend = null; render() }
 
 function setReady() {
+  if (S.on && !legPick[setupColor]) { legStep = true; pend = null; return render() } // сначала выбор легенды
+  legStep = false
   ready[setupColor] = true
   if (mode == 'local') {
     if (setupColor == 'w') { setupColor = 'b'; side = 'b'; pend = null; render() }
@@ -1660,7 +2003,7 @@ function setReady() {
   }
   sec[me] = rhex()
   hashOf[me] = sha256(sec[me])
-  send({ type: 'ready', picks: picks[me], commit: hashOf[me] })
+  send({ type: 'ready', picks: picks[me], leg: legPick[me], commit: hashOf[me] })
   reveal()
 }
 
@@ -1672,6 +2015,7 @@ function again() {
 
 // ===== карты: интерфейс =====
 let wantCards = false, gameCards = false // галочка в меню и режим текущей игры
+let legPick = { w: null, b: null }, legStep = false // кого выбрали и идёт ли сейчас выбор легенды
 let card = null, cardFrom = null, showHand = false, castT = null, castDone = null
 
 // рисунки на картах (viewBox 100x100)
@@ -1685,19 +2029,42 @@ const ART = {
   mine: '<g stroke="#222" stroke-width="7" stroke-linecap="round"><path d="M50 22v12M50 78v10M20 56h12M68 56h12M29 35l8 8M71 35l-8 8M29 77l8-8M71 77l-8-8"/></g><circle cx="50" cy="56" r="22" fill="#2f2f38" stroke="#111" stroke-width="4"/><circle cx="50" cy="56" r="8" fill="#ff3d3d"/><circle cx="47" cy="53" r="3" fill="#ffd0d0"/><circle cx="41" cy="46" r="4" fill="#ffffff55"/>',
   tele: '<g fill="none" stroke-linecap="round"><ellipse cx="50" cy="52" rx="30" ry="36" stroke="#7df9ff" stroke-width="6"/><ellipse cx="50" cy="52" rx="20" ry="26" stroke="#b388ff" stroke-width="6" stroke-dasharray="30 12"/><ellipse cx="50" cy="52" rx="10" ry="15" stroke="#fff" stroke-width="5" stroke-dasharray="16 8"/></g><path d="M20 18l4 9 9 4-9 4-4 9-4-9-9-4 9-4zM80 66l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/>',
   double: '<path d="M46 10L18 54h18l-9 34 36-48H45l14-30z" fill="#fff176" stroke="#7a5200" stroke-width="4" stroke-linejoin="round"/><path d="M74 16L52 50h13l-7 30 29-40H73l11-24z" fill="#ffd54a" stroke="#7a5200" stroke-width="4" stroke-linejoin="round"/>',
+  push: '<path d="M14 40h30V26l30 24-30 24V60H14z" fill="#7ff0dd" stroke="#0f4a43" stroke-width="4" stroke-linejoin="round"/><path d="M78 24c8 16 8 36 0 52M87 18c10 20 10 44 0 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+  march: '<path d="M50 20c-6 0-11 5-11 11 0 3 1 5 3 7-6 3-9 8-9 14 0 5 2 9 6 12-7 3-15 10-15 20h52c0-10-8-17-15-20 4-3 6-7 6-12 0-6-3-11-9-14 2-2 3-4 3-7 0-6-5-11-11-11z" fill="#f4ffe0" stroke="#3a4d0c" stroke-width="4"/><path d="M78 52V24M68 33l10-11 10 11M22 52V24M12 33l10-11 10 11" fill="none" stroke="#ffe27a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+  scroll: '<path d="M26 24h46v50H26z" fill="#f8ebc6" stroke="#6b4a12" stroke-width="3"/><rect x="18" y="16" width="62" height="12" rx="6" fill="#d9b36a" stroke="#6b4a12" stroke-width="3"/><rect x="18" y="70" width="62" height="12" rx="6" fill="#d9b36a" stroke="#6b4a12" stroke-width="3"/><path d="M35 38h28M35 47h28M35 56h18" stroke="#8a5a14" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="58" r="7" fill="#c62835"/>',
+  hammer: '<path d="M46 40l8-5 26 44-9 6z" fill="#8d5a2b" stroke="#3a2206" stroke-width="3"/><path d="M18 34l36-22 14 22-36 22z" fill="#cfd8e6" stroke="#2c3647" stroke-width="4" stroke-linejoin="round"/><path d="M24 34l28-17 4 6-28 17z" fill="#fff"/><path d="M14 62l9-4M18 74l8-8M32 78l2-11" stroke="#ffe27a" stroke-width="5" stroke-linecap="round"/>',
+  haze: '<g fill="#eef6ff" stroke="#6f93b8" stroke-width="3"><path d="M22 66c-9 0-13-13-3-17 0-12 15-15 21-7 6-11 24-8 25 5 11-2 17 14 6 19z"/></g><g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M22 76h36M66 76h12M32 86h34"/></g><circle cx="38" cy="54" r="3.500" fill="#35506b"/><circle cx="54" cy="54" r="3.500" fill="#35506b"/>',
+  pocket: '<rect x="42" y="12" width="26" height="38" rx="4" transform="rotate(14 55 31)" fill="#6d3fb0" stroke="#f2c65a" stroke-width="3"/><path d="M30 44c0-5 7-5 7 0v12-17c0-5 8-5 8 0v15-12c0-5 8-5 8 0v13-9c0-5 7-5 7 0v20c0 13-7 20-18 20S24 80 20 68l-6-13c-2-5 5-8 8-3l8 11z" fill="#3c3548" stroke="#120d1c" stroke-width="3"/><path d="M26 79c8 6 24 7 32 1" stroke="#ff7ab8" stroke-width="5" fill="none"/>',
+  bolt: '<path d="M18 34c-4-12 12-19 19-11 5-11 24-9 26 2 13-3 21 13 9 19H26c-4 0-7-4-8-10z" fill="#c9d6f5" stroke="#26345c" stroke-width="3"/><path d="M55 40L34 66h13l-8 24 27-32H52l13-18z" fill="#fff176" stroke="#7a5200" stroke-width="3" stroke-linejoin="round"/>',
+  poly: '<path d="M30 78c-2-16 5-20 9-26-6 2-12 6-16 4-4-3-5-7-2-11l14-18 2-8 6 6c17 1 26 14 25 53z" fill="#ffd3ec" stroke="#5e1743" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="36" r="3" fill="#5e1743"/><path d="M80 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM16 68l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM82 58l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>',
+  raise: '<path d="M50 24c-6 0-10 4-10 10 0 3 1 5 3 7-6 3-9 7-9 13 0 4 2 8 6 10-7 3-13 8-13 16h46c0-8-6-13-13-16 4-2 6-6 6-10 0-6-3-10-9-13 2-2 3-4 3-7 0-6-4-10-10-10z" fill="#e9fff4" stroke="#14513a" stroke-width="4"/><ellipse cx="50" cy="14" rx="15" ry="5" fill="none" stroke="#ffe27a" stroke-width="4"/><path d="M31 50C14 46 9 34 10 24c8 8 18 8 24 14M69 50c17-4 22-16 21-26-8 8-18 8-24 14" fill="#fff" stroke="#14513a" stroke-width="3" stroke-linejoin="round"/>',
+  lava: '<path d="M0 100V62c8-6 8-18 5-30 12 8 14 18 13 26 6-10 6-26 0-42 16 8 21 22 20 34 6-14 14-30 8-50 18 14 24 32 22 48 5-8 8-20 4-32 14 10 18 24 15 38 5-4 8-10 8-18 8 12 8 26 5 38v26z" fill="#ff7a1a"/><path d="M10 100c0-14 8-18 9-30 10 6 10 12 10 18 6-10 8-24 20-36 10 12 14 24 18 34 2-8 4-12 12-18 0 12 10 18 10 32z" fill="#ffc53d"/><path d="M24 100c1-14 8-20 14-23-6-6-8-15-6-25l-10-14 14 7 5-13 8 11 10-15 3 16 8-10 1 15 14-8-10 15c2 9 0 16-6 21 7 3 14 10 15 23z" fill="#3b0d06" stroke="#ff5a1f" stroke-width="2"/><path d="M37 56l12 5-10 3zM67 56l-12 5 10 3z" fill="#fff59d"/><path d="M40 71l5 4 4-4 4 4 4-4 5 4 3-3c-3 8-23 8-28 0z" fill="#ffb300"/><path d="M34 88l8 5M70 88l-9 5M52 84v12" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/>',
+  eye: '<g fill="none" stroke="#5b2a86" stroke-width="9" stroke-linecap="round"><path d="M8 100c-4-22 14-24 10-40M30 100c-8-10 4-18-4-28M92 100c4-22-14-24-10-40M70 100c8-10-4-18 4-28M10 0c-4 16 12 18 10 32M90 0c4 16-12 18-10 32"/></g><g fill="#c79bff"><circle cx="16" cy="76" r="2"/><circle cx="84" cy="76" r="2"/><circle cx="14" cy="16" r="2"/><circle cx="86" cy="16" r="2"/></g><path d="M8 50C24 22 76 22 92 50 76 78 24 78 8 50z" fill="#ffe9b0" stroke="#2a0f3d" stroke-width="5"/><circle cx="50" cy="50" r="20" fill="#d6246e"/><circle cx="50" cy="50" r="20" fill="none" stroke="#ffb300" stroke-width="4" stroke-dasharray="3 4"/><path d="M50 32c5 12 5 24 0 36-5-12-5-24 0-36z" fill="#12041c"/><circle cx="43" cy="42" r="4" fill="#fff"/><path d="M12 50l10-3M14 54l9 1M88 50l-10-3M86 54l-9 1" stroke="#c2185b" stroke-width="2"/>',
+  frost: '<path d="M0 100L14 58l10 24L36 50l12 30 12-26 12 28 12-26 16 44z" fill="#8fdcff"/><path d="M50 62C36 40 14 42 2 20c18 6 24 2 34 8L30 8c10 8 14 12 18 22h6c4-10 8-14 18-22l-6 20c10-6 16-2 34-8-12 22-34 20-50 42z" fill="#d8f4ff" stroke="#0b4d75" stroke-width="3" stroke-linejoin="round"/><path d="M38 40l5-14 7 6 7-6 5 14c2 9-2 15-5 21l-7 13-7-13c-3-6-7-12-5-21z" fill="#5cc0f2" stroke="#0b4d75" stroke-width="3"/><path d="M41 44l8 4-6 3zM59 44l-8 4 6 3z" fill="#fff"/><path d="M45 63l2 6M55 63l-2 6" stroke="#0b4d75" stroke-width="2"/><path d="M44 76l-7 20M50 78v22M56 76l7 20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+  chor: '<g fill="none" stroke-linecap="round"><path d="M50 50c8-10 24 0 20 14S42 84 30 70s-6-42 18-50 48 12 46 40" stroke="#3df0c0" stroke-width="6"/><path d="M50 50c-8 10-24 0-20-14s28-20 40-6 6 42-18 50S4 68 6 40" stroke="#a855f7" stroke-width="6"/></g><g stroke="#0b1f1c" stroke-width="2.500"><path d="M34 44c8-9 24-9 32 0-3 14-29 14-32 0z" fill="#3a0714"/><path d="M10 20c5-6 15-6 20 0-2 9-18 9-20 0z" fill="#3a0714"/><path d="M68 78c5-6 15-6 20 0-2 9-18 9-20 0z" fill="#3a0714"/></g><path d="M37 42l3 6 3-7 4 7 3-8 3 8 4-7 3 7 3-6M12 19l3 5 3-6 4 6 3-6 3 5M70 77l3 5 3-6 4 6 3-6 3 5" fill="none" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/><g><circle cx="78" cy="22" r="8" fill="#eafff8" stroke="#0b1f1c" stroke-width="2"/><circle cx="79" cy="23" r="3.500" fill="#7c3aed"/><circle cx="20" cy="82" r="8" fill="#eafff8" stroke="#0b1f1c" stroke-width="2"/><circle cx="21" cy="80" r="3.500" fill="#7c3aed"/><circle cx="50" cy="70" r="5" fill="#eafff8" stroke="#0b1f1c" stroke-width="2"/><circle cx="50" cy="70" r="2" fill="#7c3aed"/></g>',
+  ash: '<path d="M0 100V70c10 0 10-12 18-12s6 12 14 12 8-14 18-14 10 14 18 14 6-12 14-12 8 12 18 12v30z" fill="#ff6a13"/><path d="M50 58C34 40 14 46 0 14c14 8 22 4 34 14L24 2c12 6 18 14 22 26h8c4-12 10-20 22-26L66 28C78 18 86 22 100 14 86 46 66 40 50 58z" fill="#2a0b0b" stroke="#ff5a1f" stroke-width="2.500" stroke-linejoin="round"/><path d="M34 40L28 24l14 8 8-6 8 6 14-8-6 16c2 10-1 17-5 23L50 78 39 63c-4-6-7-13-5-23z" fill="#1a0707" stroke="#ff5a1f" stroke-width="3" stroke-linejoin="round"/><path d="M37 43l10 6-8 3zM63 43l-10 6 8 3z" fill="#ffd23d"/><path d="M41 62l4 5 3-4 2 5 2-5 3 4 4-5-9 17z" fill="#ff8a1f"/><path d="M50 74c-8 8-9 14-12 26h24c-3-12-4-18-12-26z" fill="#ffc53d"/><path d="M44 34l3 6M56 34l-3 6M50 52v6" stroke="#ff5a1f" stroke-width="2.500" stroke-linecap="round"/>',
 }
 
+// золотой дракон, который обвивает рамку легендарной карты (viewBox 120x182 = вся карта)
+const COIL = 'M96 184C116 178 124 160 119 138S126 96 119 72 122 26 106 9 66-7 45 0'
+const DRAGON = '<svg class="hs-drg" viewBox="0 0 120 182"><g fill="none" stroke-linecap="round">' +
+  '<path d="M104 14C112-6 128-14 144-12c-8 5-9 10-7 17-8-3-12 0-13 7-7-4-12-2-14 6z" fill="#b9791a" stroke="#3a2206" stroke-width="2.500" stroke-linejoin="round"/><path d="M107 12c8-10 17-17 31-21M110 13c8-5 15-7 25-6" stroke="#ffe08a" stroke-width="1.500"/>' +
+  '<path d="' + COIL + '" stroke="#3a2206" stroke-width="12"/><path d="' + COIL + '" stroke="#d9a02c" stroke-width="8.500"/><path d="' + COIL + '" stroke="#8a5a14" stroke-width="8.500" stroke-dasharray=".6 5.500" stroke-linecap="butt"/><path d="' + COIL + '" stroke="#ffe9a8" stroke-width="2" transform="translate(-1.500 -1)"/>' +
+  '<path d="M97 184c-10 3-17-1-22-8 7 2 9-3 7-9 6 2 14 6 19 12z" fill="#d9a02c" stroke="#3a2206" stroke-width="2"/></g>' +
+  '<g stroke="#3a2206" stroke-width="2" stroke-linejoin="round"><path d="M56-7l13-13-3 14zM49-8l5-15 4 15z" fill="#fff0c0"/><path d="M60-9C50-13 40-11 33-4l-10 5c-3 2-2 6 2 6l9-1-7 5c0 3 4 4 7 3l12-4c8 0 15-3 18-9z" fill="#f2c65a"/><path d="M41-4l7-2-3 5z" fill="#c62835"/></g><path d="M25 3l2 1" stroke="#3a2206" stroke-width="1.500" stroke-linecap="round"/></svg>'
+
 function cardHtml(id, cls) {
-  const k = CARDS[id]
-  return '<div class="hs ' + (cls || '') + '" data-card="' + id + '" style="--c:' + k.c + ';--r:' + k.r + '"><div class="hs-in">' +
+  const g = LEG[id], k = g || CARDS[id]
+  return '<div class="hs ' + (g ? 'lgd ' : '') + (cls || '') + '" ' + (g ? 'data-leg' : 'data-card') + '="' + id + '" style="--c:' + k.c + ';--r:' + RAR[g ? 3 : k.q].c + '"><div class="hs-in">' +
     '<div class="hs-art"><svg viewBox="0 0 100 100">' + ART[id] + '</svg></div><div class="hs-name">' + k.n + '</div>' +
-    '<div class="hs-gem"></div><div class="hs-text">' + k.d + '</div></div></div>'
+    '<div class="hs-gem"></div><div class="hs-text">' + (g ? g.s : k.d) + '</div>' + (g ? DRAGON + '<div class="hs-cry"><b>' + LEG_TURN + '</b></div>' : '') + '</div></div>'
 }
 const backHtml = () => '<div class="hs"><div class="hs-back"></div></div>'
 
 // чьи карты показывать
 const handColor = () => mode == 'local' ? S.turn : me
-const canPlayNow = () => !gone && !spin && !chain && !S.win && view == null && !S.played && myTurn() && (mode != 'local' || side == S.turn) && document.getElementById('promo').style.display != 'flex'
+const canPlayNow = () => !gone && !spin && !hold && !chain && !S.win && view == null && !S.played && myTurn() && (mode != 'local' || side == S.turn) && document.getElementById('promo').style.display != 'flex'
+const canSummonNow = () => !gone && !spin && !hold && !chain && !S.win && view == null && myTurn() && (mode != 'local' || side == S.turn) && document.getElementById('promo').style.display != 'flex' && canSummon(S)
 
 function handHtml() {
   if (!S.on) return ''
@@ -1705,25 +2072,119 @@ function handHtml() {
   const active = canPlayNow()
   let h = '<div class="hs-hand">' + list.map(id => {
     if (hidden) return backHtml()
-    const useful = active && (id == 'double' || cardTargets(S, col, id).length > 0)
+    const useful = active && (INSTANT.includes(id) || cardTargets(S, col, id).length > 0)
     return cardHtml(id, useful ? 'live' + (card == id ? ' picked' : '') : 'off')
   }).join('') + '</div>'
   if (mode == 'local' && list.length) h += '<div class="hs-row"><button onclick="toggleHand()">' + (showHand ? '🙈 Спрятать карты' : '🎴 Показать мои карты') + '</button></div>'
-  if (card == 'double') h += '<div class="hs-row"><button class="on" onclick="doCard({ id: \'double\' })">⚡ Сыграть «Двойной ход»</button></div>'
-  else if (card) h += '<p class="hs-tip">' + (card == 'tele' ? (cardFrom ? 'Теперь нажми, куда перенести' : 'Нажми на фигуру, которую перенести') : 'Нажми на подсвеченную клетку') + ' · ещё раз по карте, чтобы отменить</p>'
+  if (INSTANT.includes(card)) h += '<div class="hs-row"><button class="on" onclick="doCard({ id: card })">✨ Сыграть «' + CARDS[card].n + '»</button></div>'
+  else if (card) h += '<p class="hs-tip">' + (CARDS[card].two ? (cardFrom ? 'Теперь нажми, куда ' + (card == 'tele' ? 'перенести' : 'сдвинуть') : 'Нажми на фигуру, которую ' + (card == 'tele' ? 'перенести' : 'сдвинуть')) : 'Нажми на подсвеченную клетку') + ' · ещё раз по карте, чтобы отменить</p>'
+  if (card && CARDS[card].nk && !S.noKing) h += '<p class="hs-tip">👑 После этой карты короля в этот ход брать нельзя</p>'
   if (S.extra > 0) h += '<p class="hs-tip">⚡ Двойной ход: это первый из двух</p>'
-  else if (S.noKing) h += '<p class="hs-tip">👑 В этот ход короля брать нельзя</p>'
+  if (S.noKing) h += '<p class="hs-tip">👑 В этот ход короля брать нельзя</p>'
   const next = DRAW_EVERY - S.done[col] % DRAW_EVERY
   h += '<div class="hs-info">' + (list.length >= HAND ? 'Рука полная' : 'Новая карта через ' + next + ' ход.') +
     ' · у соперника карт: ' + S.hand[other(col)].length + (S.played && myTurn() ? ' · в этот ход карта уже сыграна' : '') + '</div>'
+  return h + legendHtml(col)
+}
+
+// своя легенда под рукой и чья легенда у соперника
+function legendHtml(col) {
+  const id = S.leg[col], foe = S.leg[other(col)], wait = LEG_TURN - 1 - S.done[col]
+  let h = ''
+  if (id) {
+    const live = canSummonNow()
+    h += '<div class="lg-row">' + cardHtml(id, live ? 'live' + (lg ? ' picked' : '') : 'off') + '<div><b>' + LEG[id].n + '</b><br>'
+    if (lg && live) {
+      h += !lg.t ? 'Нажми на пустую клетку на своей половине' : id == 'frost' && !lg.t2 ? 'Теперь нажми, где заморозить 3×3' : (legZone(id, col, lg.t, lg.t2).length ? 'Подсвечено, что заденет. ' : '') + 'Можно выбрать другую клетку'
+      h += '<br><span class="small">Ещё раз по карте, чтобы отменить</span>'
+    } else if (wait > 0) h += '🔒 Призвать можно с ' + LEG_TURN + '-го хода. Осталось ходов: ' + wait
+    else h += live ? 'Нажми на карту, чтобы призвать вместо хода' : 'Можно призвать в свой ход, если есть пустая клетка'
+    if (id == 'eye') h += '<br><span class="small">Сейчас лучей: ' + Math.min(5, Math.floor(S.dead / 2)) + '</span>'
+    if (id == 'chor') h += '<br><span class="small">Сейчас заклинаний: ' + Math.min(5, S.cast[col]) + '</span>'
+    h += '</div></div>'
+    if (lg && live && legendOk(S, col, legAct())) h += '<div class="hs-row"><button class="on lg-go" onclick="doLegend()">✨ Призвать!</button></div>'
+  }
+  if (foe) h += '<div class="hs-info">⭐ Легенда соперника: <b>' + LEG[foe].n + '</b>' + (S.done[other(col)] >= LEG_TURN - 1 ? ', уже может выйти!' : '') + '</div>'
   return h
 }
 
-function toggleHand() { showHand = !showHand; card = cardFrom = null; render() }
+// выбор легенды перед партией
+function legPanel(who) {
+  const t = legPick[setupColor]
+  status(who + 'выбери легенду')
+  return '<p>Одна легенда на всю партию. Призвать её можно с ' + LEG_TURN + '-го хода вместо обычного хода. Соперник увидит твой выбор, когда начнётся бой.</p>' +
+    '<div class="lg-grid">' + Object.keys(LEG).map(id => cardHtml(id, 'live' + (t == id ? ' picked' : ''))).join('') + '</div>' +
+    (t ? '<p><b>' + LEG[t].n + ':</b> ' + LEG[t].d + '</p>' : '') +
+    '<div class="acts"><button onclick="legStep = false; render()">← Фигуры</button><button ' + (t ? '' : 'disabled') + ' onclick="setReady()">Готов ✔</button></div>'
+}
+
+let lg = null // призыв: { t - куда, t2 - где морозить }
+const legAct = () => ({ id: S.leg[S.turn], t: lg.t, t2: lg.t2 })
+function chooseLeg(id) {
+  if (phase == 'setup') { legPick[setupColor] = legPick[setupColor] == id ? null : id; return render() }
+  if (phase != 'play' || !canSummonNow() || S.leg[S.turn] != id) return
+  lg = lg ? null : {}
+  card = cardFrom = null; sel = null; opts = []; abil = null
+  render()
+  const r = document.getElementById('bwrap').getBoundingClientRect()
+  if (lg && (r.top < 0 || r.bottom > window.innerHeight)) document.getElementById('bwrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+}
+const legTargets = () => S.leg[S.turn] == 'frost' && lg.t ? frostSq(S, S.turn) : homeSq(S, S.turn)
+function legClick(r, c) {
+  if (!hasSq(legTargets(), [r, c])) { lg = null; return false }
+  if (S.leg[S.turn] == 'frost' && lg.t) lg.t2 = [r, c]
+  else lg = { t: [r, c] }
+  render()
+  return true
+}
+function doLegend() {
+  if (!lg || !canSummonNow()) return
+  const a = legAct(), col = S.turn
+  if (!legendOk(S, col, a)) return
+  if (mode != 'local') send({ type: 'leg', a: a })
+  runLegend(col, a)
+}
+// общая часть для своей легенды и легенды друга
+function runLegend(col, a) {
+  playLegend(S, col, a)
+  snap()
+  sel = null; opts = []; abil = null; card = cardFrom = null; lg = null; view = null; peek = false; showHand = false
+  hold = { fx: S.fx.splice(0), shown: false }
+  render()
+  const who = mode == 'local' ? (col == 'w' ? 'Белые призывают' : 'Чёрные призывают') : (col == me ? 'Ты призываешь' : 'Друг призывает')
+  document.getElementById('bwrap').scrollIntoView({ block: 'nearest' })
+  Epic.play({ id: a.id, col: col, who: who, t: a.t, zone: legZone(a.id, col, a.t, a.t2), fx: hold.fx }, revealLegend, endLegend)
+}
+// пока идёт появление, доска показывает положение до удара; hold.shown - удар уже был
+let hold = null
+function revealLegend() {
+  if (!hold || hold.shown) return
+  hold.shown = true
+  render()
+  playFx(hold.fx)
+}
+function endLegend() {
+  if (!hold) return
+  revealLegend()
+  hold = null
+  Epic.stop()
+  if (mode == 'local' && !S.win) side = S.turn
+  render()
+}
+function cancelLegend() { hold = null; lg = null; Epic.stop() }
+
+function openLegends() {
+  document.getElementById('mrulesText').innerHTML = '<h2>Легенды</h2><p>Включи «Играть с картами» и выбери одного персонажа перед партией. Призвать его можно с ' + LEG_TURN + '-го хода.</p>' +
+    Object.keys(LEG).map(id => '<div class="lg-row big">' + cardHtml(id, 'live') + '<div><h3>' + LEG[id].n + '</h3>' + LEG[id].d[0].toUpperCase() + LEG[id].d.slice(1) + '</div></div>').join('')
+  document.getElementById('mrules').style.display = 'block'
+  document.getElementById('mrules').scrollTop = 0
+}
+
+function toggleHand() { showHand = !showHand; card = cardFrom = null; lg = null; render() }
 
 function chooseCard(id) {
   if (phase != 'play' || !canPlayNow() || !S.hand[handColor()].includes(id)) return
-  card = card == id ? null : id
+  card = card == id ? null : id; lg = null
   cardFrom = null; sel = null; opts = []; abil = null
   render()
 }
@@ -1732,8 +2193,8 @@ function chooseCard(id) {
 function cardClick(r, c) {
   const list = cardTargets(S, S.turn, card, cardFrom)
   if (!list.some(x => x[0] == r && x[1] == c)) { card = cardFrom = null; return false }
-  if (card == 'tele' && !cardFrom) { cardFrom = [r, c]; render(); return true }
-  doCard(card == 'tele' ? { id: card, t: cardFrom, t2: [r, c] } : { id: card, t: [r, c] })
+  if (CARDS[card].two && !cardFrom) { cardFrom = [r, c]; render(); return true }
+  doCard(CARDS[card].two ? { id: card, t: cardFrom, t2: [r, c] } : { id: card, t: [r, c] })
   return true
 }
 
@@ -1750,7 +2211,7 @@ function runCard(col, a) {
   const fx = S.fx.splice(0)
   if (S.ply != ply) snap() // после карты ход перешёл (ходить было нечем)
   else hist[hist.length - 1] = shot()
-  card = cardFrom = null; sel = null; opts = []; abil = null; view = null
+  card = cardFrom = null; lg = null; sel = null; opts = []; abil = null; view = null
   if (mode == 'local' && S.turn != side && !S.win) { side = S.turn; showHand = peek = false }
   render()
   const who = mode == 'local' ? (col == 'w' ? 'Белые разыгрывают' : 'Чёрные разыгрывают') : (col == me ? 'Ты разыгрываешь' : 'Друг разыгрывает')
@@ -1794,9 +2255,385 @@ document.addEventListener('pointerout', e => {
 })
 document.addEventListener('click', e => {
   if (e.target.closest('#cast')) return endCast()
+  if (e.target.closest('#epic')) return endLegend()
+  if (e.target.closest('#legs')) return openLegends()
   const el = e.target.closest('#panel .hs.live')
-  if (el) chooseCard(el.dataset.card)
+  if (el) el.dataset.leg ? chooseLeg(el.dataset.leg) : chooseCard(el.dataset.card)
 })
+
+// ===== появление легенд: рисуем на canvas поверх доски =====
+const Epic = (() => {
+  const CARD = 1700 // столько показываем карту перед самим появлением
+  const R = (a, b) => a + Math.random() * (b - a), cl = x => Math.max(0, Math.min(1, x))
+  const seg = (t, a, b) => cl((t - a) / (b - a)), ez = k => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k
+  const TAU = Math.PI * 2, PIC = {}, SPR = {}
+  let g, W, H, raf = 0, job = null, P = [], amp = 0, flash = 0, flashC = '255,255,255'
+
+  // картинка из SVG: размер нужен явно, иначе Firefox её на canvas не рисует
+  function pic(key, svg) {
+    if (!PIC[key]) { PIC[key] = new Image(); PIC[key].src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.replace('<svg ', '<svg width="256" height="256" ')) }
+    return PIC[key]
+  }
+  const hero = (id, col) => pic(id + col, pieceSvg(id, col))
+  const spell = id => pic('s' + id, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="' + CARDS[id].c + '" stroke="#f2c65a" stroke-width="4"/><g transform="translate(12 12) scale(.76)">' + ART[id] + '</g></svg>')
+
+  // мягкое светящееся пятно нужного цвета
+  function glow(c) {
+    if (SPR[c]) return SPR[c]
+    const s = document.createElement('canvas'); s.width = s.height = 64
+    const x = s.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32)
+    q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.25, 'rgba(' + c + ',.9)'); q.addColorStop(1, 'rgba(' + c + ',0)')
+    x.fillStyle = q; x.fillRect(0, 0, 64, 64)
+    return SPR[c] = s
+  }
+  function spot(x, y, r, c, a) {
+    if (r <= 0 || a <= 0) return
+    g.globalAlpha = Math.min(1, a); g.globalCompositeOperation = 'lighter'
+    g.drawImage(glow(c), x - r, y - r, r * 2, r * 2)
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
+  }
+  const add = o => { if (P.length < 900) P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, ay: 0, r: 6, life: .8, age: 0, c: '255,140,30', drag: 1, grow: 0 }, o)) }
+  function burst(x, y, n, v, o) {
+    for (let i = 0; i < n; i++) { const a = R(0, TAU), k = v * R(.15, 1); add(Object.assign({ x: x, y: y, vx: Math.cos(a) * k, vy: Math.sin(a) * k, drag: .94, life: R(.5, 1.3), r: R(3, 10) }, typeof o == 'function' ? o() : o)) }
+  }
+  function sparks(dt) {
+    P = P.filter(p => (p.age += dt) < p.life)
+    for (const p of P) {
+      const d = Math.pow(p.drag, dt * 60)
+      p.vx *= d; p.vy = p.vy * d + p.ay * dt; p.x += p.vx * dt; p.y += p.vy * dt
+      const k = 1 - p.age / p.life
+      if (p.dark) { g.globalAlpha = k * .5; g.fillStyle = p.dark; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + (1 - k) * 2), 0, TAU); g.fill(); g.globalAlpha = 1 }
+      else spot(p.x, p.y, p.r * (p.grow ? 1 + (1 - k) * p.grow : .4 + k * .6) * 1.6, p.c, k * (p.a || 1))
+    }
+  }
+  function dim(c, a) { g.fillStyle = 'rgba(' + c + ',' + a + ')'; g.fillRect(0, 0, W, H) }
+  function sky(c, a) {
+    const q = g.createLinearGradient(0, 0, 0, H)
+    q.addColorStop(0, 'rgba(' + c + ',' + a + ')'); q.addColorStop(1, 'rgba(' + c + ',0)')
+    g.fillStyle = q; g.fillRect(0, 0, W, H)
+  }
+  function ring(x, y, r, w, c, a) { if (a <= 0 || r <= 0) return; g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.globalAlpha = 1 }
+  // фигура огромная, потом уменьшается и садится на свою клетку
+  function land(J, k, from, c) {
+    if (k <= 0) return
+    const [x, y] = J.at, e = ez(cl(k)), s = J.sz * mix(from, 1, e), yy = y - (from - 1) * J.sz * .28 * (1 - e)
+    spot(x, yy, s * 1.1, c, .9 * (1 - e * .7))
+    g.globalAlpha = cl(k * 5) * (k >= 1 ? 0 : 1)
+    g.drawImage(hero(J.id, J.col), x - s / 2, yy - s / 2, s, s)
+    g.globalAlpha = 1
+  }
+
+  // дракон, вид сверху, голова смотрит вверх; f - взмах крыльев -1..1
+  function dragon(x, y, s, rot, f, body, edge, eye) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s)
+    g.lineJoin = 'round'; g.lineWidth = .022; g.strokeStyle = edge; g.fillStyle = body
+    for (const d of [-1, 1]) {
+      g.save(); g.scale(d * (.82 + f * .18), 1)
+      g.beginPath(); g.moveTo(.06, -.16)
+      g.quadraticCurveTo(.3, -.5 - f * .06, .62, -.42); g.lineTo(1.12, -.08 + f * .1)
+      g.quadraticCurveTo(.94, -.06, .88, .16); g.quadraticCurveTo(.7, .02, .6, .26); g.quadraticCurveTo(.44, .1, .32, .3); g.quadraticCurveTo(.2, .16, .08, .26)
+      g.closePath(); g.fill(); g.stroke()
+      g.beginPath(); g.moveTo(.62, -.42); g.lineTo(.88, .16); g.moveTo(.62, -.42); g.lineTo(.6, .26); g.moveTo(.62, -.42); g.lineTo(.32, .3); g.stroke()
+      g.restore()
+    }
+    g.beginPath(); g.moveTo(0, -.62); g.bezierCurveTo(.1, -.5, .05, -.36, .1, -.2); g.bezierCurveTo(.18, .05, .1, .25, .06, .4); g.bezierCurveTo(.02, .6, .12, .75, .02, 1)
+    g.bezierCurveTo(.02, .8, -.1, .62, -.06, .4); g.bezierCurveTo(-.1, .25, -.18, .05, -.1, -.2); g.bezierCurveTo(-.05, -.36, -.1, -.5, 0, -.62); g.fill(); g.stroke()
+    g.beginPath(); g.moveTo(0, -.86); g.lineTo(.07, -.72); g.lineTo(.1, -.62); g.lineTo(.2, -.48); g.lineTo(.07, -.54); g.lineTo(0, -.5); g.lineTo(-.07, -.54); g.lineTo(-.2, -.48); g.lineTo(-.1, -.62); g.lineTo(-.07, -.72); g.closePath(); g.fill(); g.stroke()
+    g.beginPath(); for (let i = 0; i < 7; i++) { g.moveTo(-.03, -.3 + i * .13); g.lineTo(0, -.36 + i * .13); g.lineTo(.03, -.3 + i * .13) } g.stroke()
+    g.fillStyle = eye; g.beginPath(); g.arc(.045, -.67, .018, 0, TAU); g.arc(-.045, -.67, .018, 0, TAU); g.fill()
+    g.restore()
+  }
+
+  const SCENES = {
+    // ----- метеор -----
+    lava: {
+      hit: () => 1350, end: 3600,
+      draw(J, u, dt) {
+        const [x, y] = J.at, s = J.sz, after = u - 1350
+        dim('10,2,0', after < 0 ? .72 : mix(.72, .25, seg(after, 0, 1500)))
+        sky('255,70,10', .55 * seg(u, 0, 900) * (1 - seg(after, 900, 2200)))
+        if (after < 0) {
+          const k = Math.pow(u / 1350, 2.2)
+          for (let i = 0; i < 3; i++) ring(x, y, s * (.4 + ((u / 500 + i / 3) % 1) * 1.3), 4, '#ff5a1f', .8 * (1 - (u / 500 + i / 3) % 1))
+          if (Math.random() < .35) { const fx = R(0, W); add({ x: fx, y: -20, vx: -R(150, 300), vy: R(500, 900), r: R(6, 14), life: 1.1 }) }
+          const mx = x + (1 - k) * W * .6, my = y - (1 - k) * (y + s * 4), r = s * mix(.7, 1.9, k)
+          const a = Math.atan2(y + s * 4, -W * .6)
+          for (let i = 0; i < 9; i++) add({ x: mx + R(-r, r) * .6, y: my + R(-r, r) * .6, vx: -Math.cos(a) * R(60, 260), vy: -Math.sin(a) * R(60, 260), r: R(.25, .7) * r, life: R(.3, .7), c: Math.random() < .5 ? '255,90,20' : '255,190,60' })
+          J.rock = [mx, my, r]; amp = 3 + k * 8
+        } else {
+          for (let i = 0; i < 3; i++) { const k = seg(after, i * 130, 800 + i * 160); ring(x, y, k * s * (6 + i * 2), 14 * (1 - k), i ? '#ff8a1f' : '#fff3c0', 1 - k) }
+          const ck = seg(after, 0, 180), fade = 1 - seg(after, 900, 2100)
+          g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+          for (const c of J.cracks) {
+            g.globalAlpha = fade; g.strokeStyle = '#ff6a13'; g.lineWidth = s * .07
+            g.beginPath(); g.moveTo(x, y)
+            for (const [a, b] of c) g.lineTo(x + a * s * ck, y + b * s * ck)
+            g.stroke(); g.strokeStyle = '#fff0a0'; g.lineWidth = s * .025; g.stroke()
+          }
+          g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
+          if (after < 1300) for (let i = 0; i < 6; i++) add({ x: x + R(-.7, .7) * s, y: y + s * .4, vx: R(-40, 40), vy: -R(260, 820), r: R(.2, .5) * s, a: .5, life: R(.4, .9), c: Math.random() < .5 ? '255,80,15' : '255,180,50' })
+          land(J, seg(after, 250, 1900), 5, '255,110,20')
+        }
+        sparks(dt)
+        if (after < 0) {
+          const [mx, my, r] = J.rock
+          spot(mx, my, r * 2.6, '255,120,30', 1)
+          g.fillStyle = '#2b0d06'; g.beginPath()
+          for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + u / 300, q = r * (.62 + .16 * Math.sin(i * 7)); g[i ? 'lineTo' : 'moveTo'](mx + Math.cos(a) * q, my + Math.sin(a) * q) }
+          g.closePath(); g.fill(); g.strokeStyle = '#ff8a1f'; g.lineWidth = r * .09; g.stroke()
+          g.beginPath(); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + u / 300; g.moveTo(mx, my); g.lineTo(mx + Math.cos(a) * r * .5, my + Math.sin(a) * r * .5) } g.strokeStyle = '#ffd23d'; g.lineWidth = r * .06; g.stroke()
+        }
+      },
+      boom(J) {
+        const [x, y] = J.at, s = J.sz
+        flash = 1; flashC = '255,240,200'; amp = 34
+        burst(x, y, 170, s * 16, () => ({ ay: 500, c: Math.random() < .6 ? '255,110,20' : '255,210,90' }))
+        burst(x, y, 40, s * 5, () => ({ dark: '#2a1a14', r: R(.2, .5) * s, life: R(.8, 1.8) }))
+      },
+    },
+    // ----- огромный глаз и щупальца -----
+    eye: {
+      hit: J => 1500 + J.rays.length * 330 + 150, end: 1700,
+      draw(J, u, dt) {
+        const hit = J.hit, after = u - hit, s = J.sz, open = ez(seg(u, 650, 1350)) * (1 - seg(after, 0, 500) * .0)
+        const go = ez(seg(after, 0, 700)), cx = mix(J.mid[0], J.at[0], go), cy = mix(J.mid[1], J.at[1], go), w = mix(J.size * .4, s * .3, go)
+        dim('8,0,18', after < 0 ? .5 + .35 * seg(u, 0, 700) : mix(.85, .15, seg(after, 200, 1300)))
+        const grow = ez(seg(u, 0, 1100)) * (1 - ez(seg(after, 100, 1100)))
+        for (const q of J.tent) {
+          const len = q.len * grow; if (len < 4) continue
+          let x = q.x, y = q.y, a = q.a
+          const pts = [], n = 26
+          for (let i = 0; i < n; i++) { a += Math.sin(u / 420 + q.p + i * .32) * .1; x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; pts.push([x, y, q.w * (1 - i / n) + 2]) }
+          for (const [c, k] of [['#7b3fb5', 1.18], ['#2a0f3d', 1]]) { g.fillStyle = c; for (const [px, py, r] of pts) { g.beginPath(); g.arc(px, py, r * k, 0, TAU); g.fill() } }
+          g.fillStyle = '#c79bff'; pts.forEach(([px, py, r], i) => { if (i % 3 == 0) { g.beginPath(); g.arc(px, py, r * .3, 0, TAU); g.fill() } })
+        }
+        spot(cx, cy, w * 2.6, '150,60,255', (after < 0 ? .8 : .8 * (1 - go)) * seg(u, 400, 1000))
+        // куда смотрит: текущая цель луча
+        const i = Math.floor((u - 1500) / 330), aim = J.rays[Math.max(0, i)]
+        const look = aim && u > 1300 && after < 0 ? aim : [cx + Math.sin(u / 260) * 60, cy + Math.cos(u / 330) * 30]
+        const la = Math.atan2(look[1] - cy, look[0] - cx)
+        J.lx = mix(J.lx || 0, Math.cos(la) * w * .3, .18); J.ly = mix(J.ly || 0, Math.sin(la) * w * .14, .18)
+        if (open > 0 && go < 1) {
+          const h = w * .72 * open
+          g.save(); g.globalAlpha = 1 - seg(after, 450, 700)
+          g.beginPath(); g.moveTo(cx - w, cy); g.quadraticCurveTo(cx, cy - h * 1.7, cx + w, cy); g.quadraticCurveTo(cx, cy + h * 1.7, cx - w, cy); g.closePath()
+          g.strokeStyle = '#2a0f3d'; g.lineWidth = w * .16; g.stroke(); g.strokeStyle = '#a060ff'; g.lineWidth = w * .03; g.stroke(); g.save(); g.clip()
+          g.fillStyle = '#ffe3a3'; g.fillRect(cx - w, cy - w, w * 2, w * 2)
+          g.strokeStyle = '#c2185b'; g.lineWidth = w * .015
+          for (let n = 0; n < 16; n++) { const a = n / 16 * TAU; g.beginPath(); g.moveTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w * .7); g.quadraticCurveTo(cx + Math.cos(a + .2) * w * .8, cy + Math.sin(a + .2) * w * .5, cx + Math.cos(a) * w * .55, cy + Math.sin(a) * w * .4); g.stroke() }
+          const ix = cx + J.lx, iy = cy + J.ly, ir = w * .44
+          const q = g.createRadialGradient(ix, iy, ir * .1, ix, iy, ir)
+          q.addColorStop(0, '#ffd23d'); q.addColorStop(.5, '#e0246e'); q.addColorStop(1, '#4a0a3a')
+          g.fillStyle = q; g.beginPath(); g.arc(ix, iy, ir, 0, TAU); g.fill()
+          g.fillStyle = '#0a0212'; g.beginPath(); g.ellipse(ix, iy, ir * (.16 + .05 * Math.sin(u / 90)), ir * .85, 0, 0, TAU); g.fill()
+          g.fillStyle = '#ffffffcc'; g.beginPath(); g.arc(ix - ir * .35, iy - ir * .4, ir * .14, 0, TAU); g.fill()
+          g.restore(); g.restore()
+        }
+        J.rays.forEach(([x, y], n) => {
+          const t = u - 1500 - n * 330
+          if (t < 0) return
+          if (!J.done[n]) { J.done[n] = 1; amp = 16; burst(x, y, 45, s * 8, () => ({ c: Math.random() < .5 ? '200,90,255' : '255,120,200' })) }
+          const k = 1 - seg(t, 60, 300)
+          if (k > 0) for (const [lw, c] of [[.5, '#8a2be2'], [.26, '#e07bff'], [.1, '#fff']]) {
+            g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = s * lw * k; g.lineCap = 'round'
+            g.beginPath(); g.moveTo(cx + J.lx, cy + J.ly); g.lineTo(x, y); g.stroke()
+            g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
+          }
+          if (after < 0) spot(x, y, s * (.8 + .15 * Math.sin(u / 50)), '200,80,255', .9)
+        })
+        if (Math.random() < .5) add({ x: R(0, W), y: H + 10, vy: -R(60, 200), r: R(3, 7), life: 1.6, c: '160,80,255' })
+        sparks(dt)
+        land(J, seg(after, 350, 1300), 2.6, '170,80,255')
+      },
+      boom(J) { flash = .7; flashC = '200,130,255'; amp = 20; burst(J.at[0], J.at[1], 60, J.sz * 9, () => ({ c: '170,80,255' })) },
+    },
+    // ----- метель и ледяной дракон -----
+    frost: {
+      hit: () => 1900, end: 2300,
+      draw(J, u, dt) {
+        const after = u - 1900, s = J.sz, [zx, zy] = J.zc
+        dim('2,14,30', after < 0 ? .7 : mix(.7, .12, seg(after, 300, 1700)))
+        sky('120,210,255', .4 * seg(u, 0, 800) * (1 - seg(after, 600, 1800)))
+        const cold = ez(seg(u, 100, 1500)) * (1 - seg(after, 900, 2000))
+        g.lineJoin = 'round'
+        for (const q of J.shards) { // кристаллы растут от краёв экрана
+          const l = q.l * cold; if (l < 2) continue
+          const x = q.x + Math.cos(q.a) * l, y = q.y + Math.sin(q.a) * l, nx = -Math.sin(q.a) * q.w, ny = Math.cos(q.a) * q.w
+          g.fillStyle = q.c; g.strokeStyle = '#ffffffaa'; g.lineWidth = 1.5
+          g.beginPath(); g.moveTo(q.x + nx, q.y + ny); g.lineTo(x, y); g.lineTo(q.x - nx, q.y - ny); g.closePath(); g.fill(); g.stroke()
+        }
+        for (let i = 0; i < 7; i++) add({ x: -20, y: R(-H * .3, H), vx: R(500, 1300), vy: R(60, 260), r: R(2, 6), life: 2, c: '200,235,255' })
+        const fz = seg(u, 1050, 1800) * (1 - seg(after, 500, 1500))
+        J.zone.forEach(([x, y], i) => { // иней ползёт по клеткам
+          const k = cl(fz * 1.6 - i * .06); if (k <= 0) return
+          const [px, py] = J.px([x, y]), w = J.sz * k
+          g.fillStyle = 'rgba(190,235,255,' + .55 * k + ')'; g.fillRect(px - w / 2, py - w / 2, w, w)
+          g.strokeStyle = 'rgba(255,255,255,' + .9 * k + ')'; g.lineWidth = 2; g.strokeRect(px - w / 2, py - w / 2, w, w)
+        })
+        sparks(dt)
+        const D = J.size * .42, k1 = ez(seg(u, 350, 1150)), k2 = ez(seg(after, 0, 700)), f = Math.sin(u / 110)
+        const hx = zx, hy = zy + D * 1.15
+        const x = after < 0 ? mix(-D, hx, k1) : mix(hx, J.at[0], k2), y = after < 0 ? mix(H * .1, hy, k1) + Math.sin(k1 * Math.PI) * -H * .12 : mix(hy, J.at[1], k2)
+        const size = after < 0 ? D * mix(.8, 1, k1) : mix(D, s * .4, k2), rot = after < 0 ? mix(1.9, 0, k1) : 0
+        if (u > 350 && k2 < 1) {
+          spot(x, y, size * 1.5, '90,190,255', .55)
+          g.globalAlpha = 1 - seg(after, 450, 700)
+          dragon(x, y, size, rot, f, '#1b6fa8', '#d8f4ff', '#fff'); g.globalAlpha = 1
+        }
+        if (u > 1100 && after < 0) { // ледяное дыхание
+          amp = 5
+          for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + R(-.5, .5), v = R(.6, 1.6) * D * 2; add({ x: x, y: y - D * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: R(8, 22), life: R(.3, .6), grow: 1, a: .4, c: Math.random() < .5 ? '150,220,255' : '230,248,255' }) }
+        }
+        land(J, seg(after, 450, 1500), 2.4, '120,210,255')
+      },
+      boom(J) {
+        flash = .85; flashC = '220,245,255'; amp = 20
+        for (const z of J.zone) { const [x, y] = J.px(z); burst(x, y, 16, J.sz * 7, () => ({ c: Math.random() < .5 ? '255,255,255' : '130,215,255' })) }
+      },
+    },
+    // ----- водоворот и случайные заклинания -----
+    chor: {
+      hit: J => 1050 + J.spells.length * 520 + 250, end: 1800,
+      draw(J, u, dt) {
+        const after = u - J.hit, s = J.sz, [x, y] = J.at, k = ez(seg(u, 0, 900)) * (1 - ez(seg(after, 200, 1000))), Q = J.size * .36 * k
+        dim('0,12,12', after < 0 ? .75 * seg(u, 0, 500) + .05 : mix(.8, .12, seg(after, 200, 1400)))
+        spot(x, y, Q * 2, '60,240,190', .45)
+        g.lineCap = 'round'
+        for (let a = 0; a < 6; a++) {
+          g.beginPath()
+          for (let i = 0; i <= 30; i++) { const q = i / 30, t = a / 6 * TAU + q * 4.2 - u / 380; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(t) * Q * q, y + Math.sin(t) * Q * q) }
+          g.strokeStyle = a % 2 ? '#3df0c0' : '#a855f7'; g.globalAlpha = .85; g.lineWidth = Math.max(1, Q * .06); g.stroke(); g.globalAlpha = 1
+        }
+        for (const e of J.eyes) { // глаза и пасти в водовороте
+          const t = e.a + u / 900 * e.v, d = Q * e.d, ex = x + Math.cos(t) * d, ey = y + Math.sin(t) * d, r = Q * .13 * e.s, o = Math.abs(Math.sin(u / 340 + e.p))
+          if (r < 2) continue
+          if (e.m) { g.fillStyle = '#3a0714'; g.beginPath(); g.ellipse(ex, ey, r * 1.3, r * o + 1, 0, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = r * .16; g.setLineDash([r * .2, r * .2]); g.stroke(); g.setLineDash([]) }
+          else { g.fillStyle = '#eafff8'; g.beginPath(); g.ellipse(ex, ey, r, r * o + 1, 0, 0, TAU); g.fill(); g.fillStyle = '#7c3aed'; g.beginPath(); g.arc(ex + J.look * r * .3, ey, r * .42 * o, 0, TAU); g.fill() }
+        }
+        J.look = Math.sin(u / 200)
+        if (Q > 8) for (let i = 0; i < 4; i++) { const t = R(0, TAU); add({ x: x + Math.cos(t) * Q * 1.2, y: y + Math.sin(t) * Q * 1.2, vx: -Math.cos(t - .9) * Q * 1.5, vy: -Math.sin(t - .9) * Q * 1.5, r: R(4, 9), life: .7, c: Math.random() < .5 ? '60,240,190' : '180,90,255' }) }
+        sparks(dt)
+        J.spells.forEach((e, n) => {
+          const t = u - 1050 - n * 520
+          if (t < 0 || t > 620) return
+          const up = ez(seg(t, 0, 180)), fly = Math.pow(seg(t, 300, 600), 2), to = e.p || [x, y - H * .6]
+          const px = mix(x, to[0], fly), py = mix(y - s * 1.2 * up, to[1], fly), r = s * mix(2.4 * up, .7, fly)
+          spot(px, py, r, '255,220,120', .8)
+          g.save(); g.translate(px, py); g.rotate((1 - up) * 4 + fly * 5); g.globalAlpha = 1 - seg(t, 580, 620) * .8
+          g.drawImage(spell(e.id), -r / 2, -r / 2, r, r); g.restore()
+          if (fly > 0) add({ x: px, y: py, r: 12, life: .4, c: '255,220,120' })
+          if (t > 590 && !J.done[n]) { J.done[n] = 1; amp = 12; if (e.p) burst(to[0], to[1], 40, s * 7, () => ({ c: Math.random() < .5 ? '60,240,190' : '255,220,120' })) }
+        })
+        land(J, seg(after, 100, 1300), 3.6, '60,240,190')
+      },
+      boom(J) { flash = .7; flashC = '150,255,220'; amp = 22; burst(J.at[0], J.at[1], 110, J.sz * 12, () => ({ c: Math.random() < .5 ? '60,240,190' : '180,90,255' })) },
+    },
+    // ----- огромный огненный дракон -----
+    ash: {
+      hit: () => 2300, end: 2700,
+      draw(J, u, dt) {
+        const after = u - 2300, s = J.sz, [zx, zy] = J.zc, D = J.size * .56
+        dim('8,1,0', after < 0 ? .78 * seg(u, 0, 500) + .02 : mix(.78, .12, seg(after, 400, 2000)))
+        sky('255,60,0', .6 * seg(u, 200, 1200) * (1 - seg(after, 900, 2300)))
+        const burn = seg(u, 1150, 2200) * (1 - seg(after, 600, 1900))
+        J.zone.forEach((z, i) => { // клетки загораются волной
+          const k = cl(burn * 1.8 - i * .045); if (k <= 0) return
+          const [px, py] = J.px(z)
+          spot(px, py, s * .95 * k, '255,80,10', .85); spot(px, py, s * .5 * k, '255,200,60', .6)
+          if (Math.random() < .35 * k) add({ x: px + R(-.4, .4) * s, y: py + s * .3, vx: R(-20, 20), vy: -R(100, 330), r: R(.12, .32) * s, life: R(.4, .9), c: Math.random() < .5 ? '255,90,15' : '255,190,50' })
+        })
+        for (let i = 0; i < 3; i++) add({ x: R(0, W), y: -10, vx: R(-60, 60), vy: R(80, 260), r: R(2, 5), life: 3, c: Math.random() < .3 ? '255,120,40' : '170,150,140' })
+        sparks(dt)
+        // сначала тень проносится по экрану, потом сам дракон зависает и дышит огнём
+        const sh = seg(u, 0, 750)
+        if (sh > 0 && sh < 1) { g.globalAlpha = .55; dragon(W / 2 + (J.at[0] - W / 2) * .4, mix(H + D * 1.4, -D * 1.4, sh), D * 1.5, 0, Math.sin(u / 90), '#000', '#1a0500', '#000'); g.globalAlpha = 1; amp = 6 }
+        const k1 = ez(seg(u, 650, 1200)), k2 = ez(seg(after, 200, 950)), hx = zx, hy = zy - D * .95
+        if (k1 > 0 && k2 < 1) {
+          const x = mix(hx, J.at[0], k2), y = mix(mix(-D * 1.5, hy, k1), J.at[1], k2), size = mix(D, s * .4, k2)
+          spot(x, y, size * 1.5, '255,70,10', .6)
+          g.globalAlpha = 1 - seg(after, 700, 950)
+          dragon(x, y, size, Math.PI, Math.sin(u / 120), '#1a0707', '#ff5a1f', '#ffe27a'); g.globalAlpha = 1
+          if (u > 1150 && after < 0) {
+            amp = 9
+            for (let i = 0; i < 18; i++) { const a = Math.PI / 2 + Math.sin(u / 160) * .35 + R(-.4, .4), v = R(.7, 1.8) * D * 1.6; add({ x: x, y: y + D * .82, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: R(14, 38), life: R(.35, .75), grow: 1, a: .3, c: ['255,70,10', '255,140,30', '255,215,90'][Math.floor(R(0, 3))] }) }
+          }
+        }
+        for (let i = 0; i < 3; i++) { const k = seg(after, i * 140, 900 + i * 180); if (after > 0) ring(zx, zy, k * s * (8 + i * 2), 18 * (1 - k), i ? '#ff6a13' : '#fff3c0', 1 - k) }
+        land(J, seg(after, 750, 2000), 3, '255,80,20')
+      },
+      boom(J) {
+        flash = 1; flashC = '255,225,170'; amp = 40
+        for (const z of J.zone) { const [x, y] = J.px(z); burst(x, y, 20, J.sz * 11, () => ({ ay: 300, c: Math.random() < .5 ? '255,90,15' : '255,200,70' })); burst(x, y, 3, J.sz * 2, () => ({ dark: '#1a1210', r: J.sz * .35, life: R(1, 2) })) }
+      },
+    },
+  }
+
+  function measure() {
+    const cv = document.getElementById('epicCv'), b = document.getElementById('board').getBoundingClientRect(), d = Math.min(1.5, window.devicePixelRatio || 1)
+    W = window.innerWidth; H = window.innerHeight
+    if (cv.width != Math.round(W * d) || cv.height != Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d) }
+    g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0)
+    return b
+  }
+  function frame(ms) {
+    if (!job) return
+    raf = requestAnimationFrame(frame)
+    const J = job, dt = Math.min(.05, (ms - (J.ms || ms)) / 1000)
+    J.ms = ms; J.time += dt * 1000
+    g.clearRect(0, 0, W, H)
+    const u = J.time - CARD
+    if (u < 0) { dim('5,3,10', .8 * seg(J.time, 0, 300)); spot(W / 2, H / 2, Math.min(W, H) * .75, J.rgb, .5 * seg(J.time, 200, 900)); sparks(dt); return }
+    J.scene.draw(J, u, dt)
+    if (u >= J.hit && !J.boomed) { J.boomed = true; J.scene.boom(J); J.title(); J.reveal(); if (job !== J) return }
+    if (flash > 0) { dim(flashC, flash); flash = Math.max(0, flash - dt * 2.4) }
+    const w = document.querySelector('.wrap')
+    w.style.transform = amp > .5 ? 'translate(' + -R(0, amp).toFixed(1) + 'px,' + -R(0, amp).toFixed(1) + 'px)' /* только влево и вверх, чтобы не появлялась прокрутка */ : ''
+    amp *= Math.pow(.9, dt * 60)
+    if (u > J.hit + J.scene.end) J.finish()
+  }
+
+  return {
+    // o: { id, col, who, t, zone, fx }; reveal - момент удара, finish - конец
+    play(o, reveal, finish) {
+      this.stop()
+      const el = document.getElementById('epic'), k = LEG[o.id], flip = isFlipped(), b = measure(), sz = b.width / 8
+      const px = q => [b.left + ((flip ? 7 - q[1] : q[1]) + .5) * sz, b.top + ((flip ? 7 - q[0] : q[0]) + .5) * sz]
+      const zp = o.zone.map(px), at = px(o.t), mean = i => zp.length ? zp.reduce((s, q) => s + q[i], 0) / zp.length : at[i]
+      const J = job = {
+        id: o.id, col: o.col, at: at, sz: sz, px: px, zone: o.zone, zc: [mean(0), mean(1)], size: b.width, mid: [b.left + b.width / 2, b.top + b.height / 2],
+        rays: o.fx.filter(e => e.t == 'ray').map(e => px(e.s)), spells: o.fx.filter(e => e.t == 'spell').map(e => ({ id: e.id, p: e.s && px(e.s) })),
+        done: {}, time: 0, look: 0, scene: SCENES[o.id], reveal: reveal, finish: finish,
+        rgb: { lava: '255,110,20', eye: '150,60,255', frost: '90,200,255', chor: '60,240,190', ash: '255,60,10' }[o.id],
+        cracks: Array.from({ length: 11 }, (_, i) => { let a = i / 11 * TAU, r = 0; return Array.from({ length: 5 }, () => { a += R(-.35, .35); r += R(.35, .75); return [Math.cos(a) * r, Math.sin(a) * r] }) }),
+        tent: Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU + R(-.15, .15), x = W / 2 + Math.cos(a) * W * .62, y = H / 2 + Math.sin(a) * H * .62; return { x: x, y: y, a: Math.atan2(H / 2 - y, W / 2 - x), len: Math.hypot(W, H) * R(.2, .32), w: Math.min(W, H) * R(.03, .055), p: R(0, 9) } }),
+        shards: Array.from({ length: 46 }, (_, i) => { const e = i % 4, x = e < 2 ? R(0, W) : e == 2 ? 0 : W, y = e == 0 ? 0 : e == 1 ? H : R(0, H); return { x: x, y: y, a: Math.atan2(H / 2 - y, W / 2 - x) + R(-.5, .5), l: Math.min(W, H) * R(.08, .3), w: R(8, 26), c: ['#bfe9ffcc', '#7fcdf5cc', '#e8f8ffcc'][i % 3] } }),
+        eyes: Array.from({ length: 13 }, (_, i) => ({ a: R(0, TAU), d: R(.2, .95), s: R(.6, 1.4), v: R(.6, 1.5), p: R(0, 6), m: i % 3 == 0 })),
+        title() { const t = document.createElement('div'); t.className = 'ttl'; t.textContent = k.n; el.appendChild(t) },
+      }
+      J.hit = J.scene.hit(J)
+      hero(o.id, o.col); J.spells.forEach(e => spell(e.id))
+      el.style.setProperty('--c', k.c)
+      el.querySelector('#epicUi').innerHTML = '<div class="who">' + o.who + '</div><div class="fly">' + cardHtml(o.id).replace(/<\/div>$/, '<div class="hs-back rear"></div></div>') + '</div>'
+      el.style.display = 'block'
+      P = []; amp = 0; flash = 0
+      // если система просит меньше движения, показываем только карту
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) J.quick = setTimeout(finish, CARD)
+      else raf = requestAnimationFrame(frame)
+    },
+    stop() {
+      cancelAnimationFrame(raf)
+      if (job) clearTimeout(job.quick)
+      job = null; P = []
+      const el = document.getElementById('epic')
+      el.style.display = 'none'; el.querySelector('#epicUi').innerHTML = ''
+      el.querySelectorAll('.ttl').forEach(x => x.remove())
+      document.querySelector('.wrap').style.transform = ''
+    },
+    // для проверки: нарисовать кадр в нужный момент
+    at(ms) { cancelAnimationFrame(raf); const J = job; while (job && J.time < ms) { J.ms = 0.001; J.tick = 1; frame(J.ms + 33); cancelAnimationFrame(raf) } },
+    busy: () => !!job, total: () => job ? CARD + job.hit + job.scene.end : 0,
+  }
+})()
 
 // ===== отрисовка =====
 const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';')
@@ -1806,6 +2643,8 @@ function showMenu() {
   const on = phase == 'menu' || phase == 'connect'
   document.getElementById('menu').style.display = on ? 'block' : 'none'
   document.querySelector('.wrap').style.display = on ? 'none' : ''
+  const legs = document.getElementById('legs')
+  if (!legs.innerHTML) legs.innerHTML = Object.keys(LEG).map((id, i) => '<div class="slot" title="' + LEG[id].n + '" style="--i:' + i + ';--ro:' + (i - 2) * 5 + 'deg;--ty:' + Math.abs(i - 2) * Math.abs(i - 2) * 3 + 'px">' + cardHtml(id) + '</div>').join('')
   if (on) Menu3D.start()
   else Menu3D.stop()
   // те же летающие фигуры на фоне игры
@@ -1823,6 +2662,18 @@ function openRules() {
 }
 // сводка обновлений: новое обновление добавляй в начало списка
 const NEWS = [
+  { date: '26 декабря 2026 (второе)', parts: [
+    ['⭐ Легенды', [
+      '5 персонажей: ' + Object.values(LEG).map(x => x.n).join(', '),
+      'Выбираешь одного перед партией с картами, призываешь с ' + LEG_TURN + '-го хода',
+      'У каждого своё появление: метеор, гигантский глаз, метель, водоворот безумия, огненный дракон',
+    ]],
+    ['🎴 Карты', [
+      '9 новых: Толчок, Марш, Свиток, Молот, Дымка, Карманник, Молния, Превращение, Воскрешение',
+      'Редкости: обычная, редкая, эпическая, легендарная',
+    ]],
+    ['✨ Меню', ['Фигуры на доске сами разыгрывают партию', 'Показаны все легенды, нажми на них']],
+  ] },
   { date: '26 декабря 2026', parts: [
     ['🎴 Карты', [
       'Новый режим: включается галочкой «Играть с картами»',
@@ -1869,10 +2720,12 @@ function pieceHtml(p, ply) {
   if (p.t == 'para' && p.ch > 0) br = '🦷'
   const sh = p.hp == null ? '' : p.hp > 1 ? '🛡' : '💔'
   if (p.seen && p.t == 'p') br = '🔍'
+  if (p.t == 'lava') br = '🔥' + p.ch
   if (p.t == 'gamb') br = '🃏' + p.cards.filter(Boolean).length
   if ((p.t == 'snip' || p.t == 'ice') && ply <= p.rl) br = '⏳' + (Math.floor((p.rl - ply) / 2) + (p.fz != null && ply <= p.fz ? 0 : 1))
   if (p.t == 'bers' && ply <= p.sl) tl += '💤'
   if (p.fz != null && ply <= p.fz) tl += '🧊'
+  if (p.hz != null && ply <= p.hz) tl += '🌫️'
   if (p.inf != null) tl += '🦠' + (Math.floor((p.inf - ply) / 2) + 1)
   if (br !== '') h += '<span class="bd br">' + br + '</span>'
   if (sh) h += '<span class="bd tp">' + sh + '</span>'
@@ -1886,7 +2739,7 @@ function render() {
   const el = document.getElementById('board')
   el.innerHTML = ''
   const flip = isFlipped()
-  const G = spin ? hist[hist.length - 2] : view == null ? S : hist[view] // G - что показываем (сейчас или прошлый ход)
+  const G = spin || (hold && !hold.shown) ? hist[hist.length - 2] : view == null ? S : hist[view] // G - что показываем (сейчас или прошлый ход)
   el.className = view == null ? '' : 'past'
 
   // во время выбора видно только свои замены
@@ -1897,6 +2750,7 @@ function render() {
   }
   const ct = chain ? chainTargets() : []
   const cardList = card && phase == 'play' && view == null ? cardTargets(S, S.turn, card, cardFrom) : []
+  const lgSq = lg && phase == 'play' && view == null ? legTargets() : [], lgZone = lgSq.length && lg.t ? legZone(S.leg[S.turn], S.turn, lg.t, lg.t2) : []
   if (chain) { // первое взятие уже сделано: показываем берсерка на новой клетке
     B = B.map(row => row.slice())
     B[chain.t[0]][chain.t[1]] = B[chain.f[0]][chain.f[1]]
@@ -1914,9 +2768,11 @@ function render() {
       if (p.fz != null && G.ply <= p.fz) d.classList.add('frz')
       if (p.inf != null) d.classList.add('infd')
       if (p.t == 'bers' && G.ply <= p.sl) d.classList.add('slp')
+      if (p.hz != null && G.ply <= p.hz) d.classList.add('hzd')
+      if (LEG[p.t]) { d.classList.add('lgp'); d.style.setProperty('--lc', LEG[p.t].c) }
     }
     // чужие скрытые пешки выглядят обычными (в конце партии всё открывается)
-    const shown = p && phase == 'play' && (spin || !S.win) && isHidden(p) ? Object.assign({}, p, { t: 'p' }) : p
+    const shown = p && phase == 'play' && (spin || (hold && !hold.shown) || !S.win) && isHidden(p) ? Object.assign({}, p, { t: 'p' }) : p
     let h = shown ? pieceHtml(shown, G ? G.ply : 0) : ''
     if (j == 0) h += '<span class="crd rk">' + (8 - r) + '</span>'
     if (i == 7) h += '<span class="crd fl">' + 'abcdefgh'[c] + '</span>'
@@ -1924,8 +2780,11 @@ function render() {
       if ((G.walls || []).some(w => w.r == r && w.c == c)) h += '<div class="wallp"></div>'
       if ((G.mines || []).some(m => m.r == r && m.c == c && m.col == viewer())) h += '<span class="minep">💣</span>'
     }
+    if (lg && lg.t && lgSq.length && lg.t[0] == r && lg.t[1] == c) h += '<div class="pi ghost" style="background-image:url(\'' + pimg(S.leg[S.turn], S.turn) + '\')"></div>'
     d.innerHTML = h
 
+    if (lgSq.some(x => x[0] == r && x[1] == c)) { d.style.setProperty('--c', LEG[S.leg[S.turn]].c); d.classList.add(p ? 'ring' : 'dot') }
+    if (lgZone.some(x => x[0] == r && x[1] == c)) { d.style.setProperty('--z', LEG[S.leg[S.turn]].c); d.classList.add('zone') }
     if (cardList.some(x => x[0] == r && x[1] == c)) { d.style.setProperty('--c', CARDS[card].c); d.classList.add(p ? 'ring' : 'dot') }
     if (cardFrom && cardFrom[0] == r && cardFrom[1] == c) d.classList.add('sel')
 
@@ -1965,7 +2824,7 @@ function renderBars(flip, G) {
     const took = G.lost[other(col)].slice().sort((x, y) => val(y) - val(x))
     h += '<span class="tr">'
     for (const x of took) {
-      h += '<span class="ti" title="' + (STDN[x.t] || CUST[x.t].n) + '" style="background-image:url(\'' + pimg(x.t, other(col)) + '\')"></span>'
+      h += '<span class="ti" title="' + (STDN[x.t] || info(x.t).n) + '" style="background-image:url(\'' + pimg(x.t, other(col)) + '\')"></span>'
     }
     h += '</span>'
     const sum = c2 => G.lost[c2].reduce((s, x) => s + val(x), 0)
@@ -2052,11 +2911,12 @@ function renderPanel() {
     status(who + 'набери фигуры')
     const mine = picks[setupColor], left = BUDGET - spent(mine), no = ban[setupColor]
     let h = '<div class="box">' + warnHtml
+    if (S.on && legStep) { P.innerHTML = h + legPanel(who) + '</div>'; return }
     if (pend) h += about(pend) + '<p class="todo"><b>Теперь нажми на подсвеченную фигуру</b></p>'
     h += '<p><b>Очки: осталось ' + left + ' из ' + BUDGET + '</b></p><div class="pts">' +
       [0, 1, 2, 3, 4].map(i => '<i class="' + (i * 2 < BUDGET - left ? 'f' : '') + '"></i>').join('') + '</div>' +
       '<p class="bans">🚫 Тебе запретили: <b>' + CUST[no].n + '</b><span class="sep"> · </span><br>Ты запретил: ' + CUST[ban[other(setupColor)]].n + '</p>'
-    h += '<div class="acts"><button onclick="resetPicks()">Сбросить</button><button ' + (left ? 'disabled' : '') + ' onclick="setReady()">Готов ✔</button></div>'
+    h += '<div class="acts"><button onclick="resetPicks()">Сбросить</button><button ' + (left ? 'disabled' : '') + ' onclick="' + (S.on ? 'legStep = true; pend = null; render()">Легенда ➜' : 'setReady()">Готов ✔') + '</button></div>'
     if (left) h += '<p class="small need">Чтобы начать, потрать все ' + BUDGET + ' очков</p>'
     h += '<div class="grid">'
     for (const t in CUST) {
@@ -2076,6 +2936,12 @@ function renderPanel() {
   if (spin) {
     status('🎰 Крутится рулетка...')
     P.innerHTML = '<div class="box">Шут испытывает удачу...</div>'
+    return
+  }
+
+  if (hold) {
+    status('✨ Легенда выходит на доску')
+    P.innerHTML = '<div class="box">Нажми, чтобы пропустить</div>'
     return
   }
 
@@ -2102,10 +2968,11 @@ function renderPanel() {
     if (sel) {
       const p = S.B[sel[0]][sel[1]]
       if (isHidden(p)) h += '<p>Пешка</p>'
-      else h += '<p>' + (STDN[p.t] ? STDN[p.t] + (p.hp > 1 ? ' со щитом' : '') : '<b>' + CUST[p.t].n + ':</b> ' + CUST[p.t].d) + '</p>'
+      else h += '<p>' + (STDN[p.t] ? STDN[p.t] + (p.hp > 1 ? ' со щитом' : '') : '<b>' + info(p.t).n + ':</b> ' + info(p.t).d) + '</p>'
       if (mode != 'local' && disguised(p)) h += '<p>🙈 Противник видит обычную пешку</p>'
       if (p.t == 'bers' && S.ply <= p.sl) h += '<p>💤 Спит, ходить пока не может</p>'
       if (p.fz != null && S.ply <= p.fz) h += '<p>🧊 Заморожен, ходить не может</p>'
+      if (p.t == 'lava') h += '<p>🔥 Осталось шаров: ' + p.ch + '. ' + (S.ply >= p.rl ? 'Бросит в конце этого хода' : 'Следующий через ' + Math.floor((p.rl - S.ply) / 2) + ' ход.') + '</p>'
       if (p.inf != null) h += '<p>🦠 Заражён паразитом</p>'
       if (p.t == 'gamb') {
         h += '<p>Карты: '
@@ -2138,7 +3005,7 @@ let WIN_DELAY = 900 // сначала даём доиграть эффекту �
 
 function updateWin() {
   const el = document.getElementById('win')
-  if (phase != 'play' || !S.win || view != null || winClosed || spin) {
+  if (phase != 'play' || !S.win || view != null || winClosed || spin || hold) {
     clearTimeout(winT); winT = null
     el.style.display = 'none'; el.innerHTML = ''
     return
@@ -2175,7 +3042,14 @@ function playFx(list) {
   const box = document.getElementById('fx'), sz = document.getElementById('board').clientWidth / 8
   const flip = isFlipped()
   const pos = s => [(flip ? 7 - s[1] : s[1]) * sz, (flip ? 7 - s[0] : s[0]) * sz]
+  let at = 0 // шар Владыки летит, и только потом видно, кого он задел
   for (const e of list) {
+    if (e.t == 'ray' || e.t == 'spell' || e.t == 'spin') continue // это рисуют Epic и рулетка
+    if (at) setTimeout(show, at, e)
+    else show(e)
+    if (e.t == 'fire') at += 430
+  }
+  function show(e) {
     const d = document.createElement('div')
     d.className = 'fx fx-' + e.t
     let [x, y] = pos(e.s)
@@ -2186,15 +3060,17 @@ function playFx(list) {
       x = x0 + sz / 2; y = y0 + sz / 2
       d.innerHTML = '<div class="beam"></div>'
     }
+    if (e.t == 'fire') { const [x0, y0] = pos(e.f); d.style.setProperty('--dx', x0 - x + 'px'); d.style.setProperty('--dy', y0 - y + 'px') }
+    if (e.t == 'bolt') d.innerHTML = '<svg viewBox="0 0 40 120" preserveAspectRatio="none"><path d="M24 0L10 50h12L12 82h9L16 120l18-50H22l12-34H24l6-36z" fill="#fff" stroke="#8fc0ff" stroke-width="2"/></svg>'
     if (e.t == 'freeze') d.textContent = '❄'
     if (e.t == 'card') d.innerHTML = '<div class="cd">' + icon(e.cd, 'b', sz * .45) + '</div>'
-    if (e.t == 'boom') {
+    if (e.t == 'boom' || e.t == 'bolt') {
       const w = document.getElementById('bwrap')
       w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake')
     }
     d.style.left = x + 'px'; d.style.top = y + 'px'
     box.appendChild(d)
-    setTimeout(() => d.remove(), 1200)
+    setTimeout(() => d.remove(), e.t == 'fire' ? 440 : 1200)
   }
 }
 
@@ -2243,8 +3119,13 @@ function rulesHtml() {
   h += '<p class="small">Пешка (любая) на последней линии: ферзь, ладья, слон, конь или одна из 2 случайных необычных фигур. ' +
     'Взрыв камикадзе тоже ломает щит паладина и может подорвать другую камикадзе.</p>'
   h += '<p><b>🎴 Карты</b> (включаются галочкой в меню). В начале по 2 карты, потом +1 каждые ' + DRAW_EVERY + ' своих ходов, в руке не больше ' + HAND +
-    '. За ход можно сыграть одну карту, а потом сделать обычный ход. Бесполезные карты не выпадают, а ставшие бесполезными заменяются.</p>'
-  for (const id in CARDS) h += '<p><b>' + CARDS[id].n + '</b> - ' + CARDS[id].d + '</p>'
+    '. За ход можно сыграть одну карту, а потом сделать обычный ход. Бесполезные карты не выпадают, а ставшие бесполезными заменяются. Чем реже карта, тем реже она выпадает. После карт с короной 👑 в этот ход нельзя брать короля.</p>'
+  for (let q = 0; q < 3; q++) {
+    h += '<p><b style="color:' + RAR[q].c + '">◆ ' + RAR[q].n + '</b></p>'
+    for (const id in CARDS) if (CARDS[id].q == q) h += '<p><b>' + CARDS[id].n + (CARDS[id].nk ? ' 👑' : '') + '</b> - ' + CARDS[id].d + '</p>'
+  }
+  h += '<p><b style="color:' + RAR[3].c + '">◆ Легенды</b>. Перед партией с картами каждый выбирает одну. Призвать её можно один раз, с ' + LEG_TURN + '-го своего хода, вместо обычного хода, на пустую клетку своей половины. При появлении короля легенда не трогает.</p>'
+  for (const id in LEG) h += '<p>' + icon(id, 'w', 26) + ' <b>' + LEG[id].n + '</b> - ' + LEG[id].d + '</p>'
   document.getElementById('rules').innerHTML = h
 }
 
