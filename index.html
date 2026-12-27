@@ -404,6 +404,14 @@
   @media (max-width: 700px) { .hs { --w: min(104px, 29vw); } }
   @media (max-height: 500px) { .hs { --w: 92px; } }
   .strow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; } .strow .sndb { --a: #6a5c92; --b: #473b69; --s: #2a2142; flex: none; padding: 5px 10px; margin: 0 0 6px; font-size: 16px; }
+  #quiet { position: fixed; left: 50%; top: calc(8px + var(--sat)); transform: translateX(-50%); z-index: 24; display: none; width: max-content; max-width: calc(100vw - 48px); padding: 8px 14px; border-radius: 12px; font-size: 13px; text-align: center; background: #5a3410f2; border: 1px solid #ffb04a88; box-shadow: 0 8px 20px #0009; pointer-events: none; }
+  .exit { margin: 0 0 10px; } .exit button, #promo button.no { --a: #4b4260; --b: #362f48; --s: #231e30; }
+  @media (max-width: 700px) and (orientation: portrait) {
+    /* в бою место на экране нужнее картам */
+    body[data-phase=play] #steps { display: none; }
+    body[data-phase=play] #nav button { min-height: 36px; padding: 6px 12px; }
+    body[data-phase=play] .hs-hand { margin-top: 2px; }
+  }
   /* ===== легенды ===== */
   .hs-name { border-color: color-mix(in srgb, var(--r) 65%, #f2c65a); }
   .hs-drg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform: translateZ(2.2em); filter: drop-shadow(0 .2em .25em #000a); }
@@ -508,9 +516,12 @@
 </div>
 <div id="cast"></div>
 <div id="epic"><canvas id="epicCv"></canvas><div id="epicUi"></div></div>
+<div id="quiet">⏳ Друг не отвечает. Возможно, он свернул или закрыл игру. Можно подождать или выйти в меню</div>
 <div id="promo"><div><b id="promoTitle"></b><br><br><span id="promoBtns"></span></div></div>
 
 <script>
+// версия игры считается из самого кода: у друзей с разными версиями она разная
+const VER = (() => { let h = 0; for (const ch of document.currentScript.textContent) h = Math.imul(h, 31) + ch.charCodeAt(0) | 0; return (h >>> 0).toString(16) })()
 const IMG = {"wp": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "wb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==", "wn": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==", "wr": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy0zdi00aDIxdjRIMTJ6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMzQgMTRsLTMgM0gxNGwtMy0zIi8+PHBhdGggZD0iTTMxIDE3djEyLjVIMTRWMTciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMxIDI5LjVsMS41IDIuNWgtMjBsMS41LTIuNSIvPjxwYXRoIGQ9Ik0xMSAxNGgyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "wq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=", "wk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==", "bp": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "bb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48L2c+PC9zdmc+", "bn": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjZWNlY2VjIiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMjQuNTUgMTAuNGwtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNC0yLjM3LTQuNDktNS43OS02LjY0LTkuMTktNy4xNmwtLjUxLS4xeiIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==", "br": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy41LTdsMS41LTIuNWgxN2wxLjUgMi41aC0yMHptLS41IDR2LTRoMjF2NEgxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTE0IDI5LjV2LTEzaDE3djEzSDE0eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTQgMTYuNUwxMSAxNGgyM2wtMyAyLjVIMTR6TTExIDE0VjloNHYyaDVWOWg1djJoNVY5aDR2NUgxMXoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTEyIDM1LjVoMjFtLTIwLTRoMTltLTE4LTJoMTdtLTE3LTEzaDE3TTExIDE0aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "bq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHN0cm9rZT0ibm9uZSI+PGNpcmNsZSBjeD0iNiIgY3k9IjEyIiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMTQiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMjIuNSIgY3k9IjgiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjkiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjEyIiByPSIyLjc1Ii8+PC9nPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi41LTEyLjVMMzEgMjVsLS4zLTE0LjEtNS4yIDEzLjYtMy0xNC41LTMgMTQuNS01LjItMTMuNkwxNCAyNSA2LjUgMTMuNSA5IDI2eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTEgMjlhMzUgMzUgMSAwIDEgMjMgMG0tMjEuNSAyLjVoMjBtLTIxIDNhMzUgMzUgMSAwIDAgMjIgMG0tMjMgM2EzNSAzNSAxIDAgMCAyNCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiLz48L2c+PC9zdmc+", "bk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjYiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41IiBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwYXRoIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMFYzN3oiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMyIDI5LjVzOC41LTQgNi4wMy05LjY1QzM0LjE1IDE0IDI1IDE4IDIyLjUgMjQuNWwuMDEgMi4xLS4wMS0yLjFDMjAgMTggOS45MDYgMTQgNi45OTcgMTkuODVjLTIuNDk3IDUuNjUgNC44NTMgOSA0Ljg1MyA5IiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiIHN0cm9rZT0iI2VjZWNlYyIvPjwvZz48L3N2Zz4="}
 
 // ===== рисунки необычных фигур (SVG 45x45, в стиле обычных) =====
@@ -863,7 +874,7 @@ const CUST = {
   snip:  { n: 'Снайпер', i: '🎯', v: 8, d: 'ходит как король (не бьёт), стреляет по линиям ферзя в первую фигуру, перезарядка 2 хода. Короля не бьёт' },
   kami:  { n: 'Пешка-камикадзе', i: '💣', v: 2, pawn: 1, d: 'пешка. Когда её съедают, взрывается: гибнет всё в радиусе 1 клетки, и свои, и тот, кто съел. Короли выживают. Противник видит обычную пешку, пока не съест её' },
   para:  { n: 'Пешка-паразит', i: '🦠', v: 4, pawn: 1, d: 'пешка. Кто её съест, умрёт через 3 своих хода, даже король. Один раз за партию вместо хода может укусить соседнего врага (и по диагонали) и заразить его так же. Выстрел снайпера не заражает. Противник видит обычную пешку, пока не съест её или не будет укушен' },
-  jest:  { n: 'Пешка-шут', i: '🤡', v: 2, pawn: 1, d: 'пешка. Когда её пытаются съесть, крутится рулетка 50 на 50: либо атакующий исчезает (даже король), а шут остаётся, либо шута съедают. Берсерк после него цепочку не продолжает. Противник видит обычную пешку, пока не крутнётся рулетка' },
+  jest:  { n: 'Пешка-шут', i: '🤡', v: 2, pawn: 1, d: 'пешка. Когда её пытаются съесть, крутится рулетка 50 на 50: либо атакующий исчезает (даже король), а шут остаётся, либо шута съедают. Щит атакующего спасает: ломается он, а не фигура. Берсерк после него цепочку не продолжает. Противник видит обычную пешку, пока не крутнётся рулетка' },
   cham:  { n: 'Хамелеон', i: '🦎', v: 4, d: 'ходит как слон + всегда может шагнуть на 1 клетку вперёд, если она пустая' },
   pal:   { n: 'Паладин', i: '🛡️', v: 6, d: 'ходит как ферзь, но не дальше 2 клеток. Есть щит: первый удар только ломает щит, ударивший остаётся на месте. Можно поставить на короля: тогда это обычный король со щитом' },
   drag:  { n: 'Дракон', i: '🐉', v: 6, d: 'ходит по горизонтали и вертикали на 1-3 клетки, по диагонали на 1-2, перелетает через фигуры' },
@@ -1093,8 +1104,7 @@ function freezePiece(S, q) {
 const hasSq = (list, s) => isSq(s) && list.some(x => x[0] == s[0] && x[1] == s[1])
 function cardOk(S, col, a) {
   if (!S.on || S.win || S.turn != col || S.played || !a || typeof a.id != 'string' || !S.hand[col].includes(a.id)) return false
-  if (a.id == 'pocket') return S.hand[other(col)].length > 0
-  if (INSTANT.includes(a.id)) return true
+  if (INSTANT.includes(a.id)) return a.t == null && a.t2 == null && (a.id != 'pocket' || S.hand[other(col)].length > 0)
   if (!hasSq(cardTargets(S, col, a.id), a.t)) return false
   return !CARDS[a.id].two || hasSq(cardTargets(S, col, a.id, a.t), a.t2)
 }
@@ -1135,7 +1145,7 @@ function castSpell(S, col, id, t, t2) {
   if (id == 'double') S.extra = 1
   if (id == 'bolt') { fx('bolt', t); damage(S, t[0], t[1]) }
   if (id == 'poly') { p.t = 'p'; p.seen = 1; fx('swap', t); fx('evo', t) }
-  if (id == 'raise') { S.lost[col].splice(S.lost[col].findIndex(x => x.t == 'p'), 1); B[t[0]][t[1]] = newPiece('p', col); fx('rev', t) }
+  if (id == 'raise') { S.calm = -1; S.lost[col].splice(S.lost[col].findIndex(x => x.t == 'p'), 1); B[t[0]][t[1]] = newPiece('p', col); fx('rev', t) }
 }
 
 // a = { id, t:[r,c], t2:[r,c] }; карта не заканчивает ход
@@ -1204,7 +1214,7 @@ function wildSpell(S, col) {
 // призыв вместо обычного хода: a = { id, t:[r,c], t2:[r,c] }
 function playLegend(S, col, a) {
   const [r, c] = a.t, B = S.B, id = a.id, p = newPiece(id, col)
-  S.leg[col] = null
+  S.leg[col] = null; S.calm = -1
   let note = null
   // удары идут до того, как легенда встанет на доску: взрыв камикадзе рядом её не заденет
   if (id == 'lava') {
@@ -1378,7 +1388,7 @@ function kill(S, r, c) {
   const p = S.B[r][c]
   S.fx.push({ t: 'die', s: [r, c] })
   S.lost[p.c].push({ t: p.t, st: p.st })
-  S.dead++
+  S.dead++; S.calm = 0
   S.B[r][c] = null
   if (p.t == 'k' && !S.win) S.win = other(p.c)
 }
@@ -1406,7 +1416,9 @@ function attack(S, f, t) {
   if (T.t == 'jest') { // рулетка: бросок из общего генератора, у обоих игроков выпадет одинаково
     T.seen = 1
     const win = rnd(S) < .5
-    S.fx.push({ t: 'spin', win: win, a: A.t, c: A.c, d: T.c })
+    const save = win && A.hp > 1 // щит спасает: сам ломается, а фигура остаётся на месте
+    S.fx.push({ t: 'spin', win: win, save: save, a: A.t, c: A.c, d: T.c })
+    if (save) { breakShield(A); S.fx.push({ t: 'shield', s: f }); return true }
     if (win) { kill(S, f[0], f[1]); return true }
   }
   kill(S, t[0], t[1])
@@ -1431,11 +1443,13 @@ function apply(S, a, mid) {
     S.fx.push({ t: 'freeze', s: a.t })
     p.rl = S.ply + 4
   } else if (a.k == 'bt') {
+    S.calm = -1
     B[r2][c2].inf = S.ply + 5 // враг умрёт после 3 своих ходов
     p.ch--
     p.seen = 1
     S.fx.push({ t: 'virus', s: a.t })
   } else if (a.k == 'rv') {
+    S.calm = -1
     const t = a.pr || 'p'
     B[r2][c2] = newPiece(t, p.c)
     S.fx.push({ t: 'rev', s: a.t })
@@ -1443,6 +1457,7 @@ function apply(S, a, mid) {
     L.splice(L.findIndex(x => x.t == t), 1)
     p.ch--
   } else {
+    if (pawnish(p)) S.calm = -1
     if (a.k == 'wq') p.ch--
     if (a.k[0] == 'c') { S.fx.push({ t: 'card', s: a.f, cd: p.cards[+a.k[1]] }); p.cards[+a.k[1]] = null }
     let pos = [r2, c2], cap = false
@@ -1465,6 +1480,8 @@ function apply(S, a, mid) {
     if (alive && pawnish(p) && pos[0] == (p.c == 'w' ? 0 : 7) && a.pr) {
       const np = newPiece(a.pr, p.c)
       if (p.inf != null) np.inf = p.inf
+      if (p.hz != null) np.hz = p.hz
+      if (p.hp > 1 && !(np.hp > 1)) { np.hp = 2; np.cs = 1 } // щит от карты остаётся
       if (np.t == 'gamb') deal(S, np)
       B[pos[0]][pos[1]] = np
       S.fx.push({ t: 'evo', s: pos })
@@ -1484,17 +1501,30 @@ function finishMove(S) {
 function passTurn(S) {
   endTurn(S)
   // всё заморожено, спит или заперто: ход переходит обратно, иначе партия зависнет
-  for (let n = 0; n < 6 && !S.win && !canAct(S); n++) { S.skip = S.turn; endTurn(S) }
+  for (let n = 0; n < 8 && !S.win && !canAct(S); n++) { S.skip = S.turn; endTurn(S) }
+  if (!S.win && !canAct(S)) { S.win = 'draw'; S.why = 'stuck' } // стены и заморозка уже прошли бы: пат
 }
 
 const canAct = S => canSummon(S) || S.B.some((row, i) => row.some((p, j) => p && p.c == S.turn && moves(S, i, j).length > 0))
+
+// ничья: победить больше нечем или партия стоит на месте
+const CALM = 100 // по 50 ходов каждой стороны
+function drawWhy(S) {
+  const all = S.B.flatMap((row, r) => row.map((p, c) => p && [p, r, c])).filter(Boolean)
+  const kings = all.length == 2 && all.every(x => x[0].t == 'k' && x[0].inf == null)
+  // рядом стоящего короля можно съесть, а легенда или Воскрешение ещё вернут фигуры на доску
+  const near = kings && Math.max(Math.abs(all[0][1] - all[1][1]), Math.abs(all[0][2] - all[1][2])) < 2
+  const hope = S.on && (S.leg.w || S.leg.b || S.lost.w.concat(S.lost.b).some(x => x.t == 'p'))
+  if (kings && !near && !hope) return 'kings'
+  return S.calm >= CALM ? 'calm' : null
+}
 
 function endTurn(S) {
   const B = S.B
   if (S.on && !S.win) lavaFire(S)
   if (S.on && ++S.done[S.turn] % DRAW_EVERY == 0) drawCard(S, S.turn)
   S.played = false; S.noKing = false; S.extra = 0
-  S.ply++
+  S.ply++; S.calm++
   S.turn = other(S.turn)
   // паразит добивает заражённых
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
@@ -1502,6 +1532,7 @@ function endTurn(S) {
     if (q && q.inf != null && S.ply > q.inf) { S.fx.push({ t: 'virus', s: [i, j] }); kill(S, i, j) }
   }
   S.walls = S.walls.filter(w => S.ply <= w.end)
+  if (!S.win) { const why = drawWhy(S); if (why) { S.win = 'draw'; S.why = why } }
   if (S.on && !S.win) refreshHand(S, S.turn)
 }
 
@@ -1536,12 +1567,50 @@ function goHist(n) {
   render()
 }
 
+// сдача: победа достаётся col
+function finish(col, why) {
+  S.win = col; S.why = why
+  sel = null; opts = []; chain = null; abil = null; card = cardFrom = null; lg = null; view = null
+  closeAsk()
+  cancelSpin(); castDone = null; endCast()
+  render()
+}
+function closeAsk() { document.getElementById('promo').style.display = 'none' }
+// окно с вопросом: кнопка «да» и отмена
+function askYes(title, yes, fn) {
+  document.getElementById('promoTitle').textContent = title
+  const box = document.getElementById('promoBtns')
+  box.innerHTML = ''
+  addBtn(box, yes, '', () => { closeAsk(); fn() })
+  addBtn(box, '← Отмена', 'no', closeAsk)
+  document.getElementById('promo').style.display = 'flex'
+}
+function addBtn(box, html, cls, fn) {
+  const b = document.createElement('button')
+  b.innerHTML = html; b.className = cls; b.onclick = fn
+  box.appendChild(b)
+}
+function askResign() {
+  if (phase != 'play' || S.win || gone || spin || hold) return
+  const col = mode == 'local' ? S.turn : me
+  askYes(mode == 'local' ? (col == 'w' ? 'Белые сдаются?' : 'Чёрные сдаются?') : 'Точно сдаться?', '🏳️ Сдаться', () => {
+    if (phase != 'play' || S.win || gone) return
+    if (mode != 'local') send({ type: 'resign' })
+    finish(other(col), 'resign')
+  })
+}
+function askMenu() {
+  if (gone || (S && S.win && phase == 'play')) return toMenu()
+  askYes(mode == 'local' ? 'Выйти? Партия пропадёт' : 'Выйти? Партия пропадёт у вас обоих', '🚪 Выйти', toMenu)
+}
+const exitHtml = () => '<div class="acts exit">' + (phase == 'play' && !S.win ? '<button onclick="askResign()">🏳️ Сдаться</button>' : '') + '<button onclick="askMenu()">← В меню</button></div>'
+
 function togglePeek() { peek = !peek; render() }
 
 function newGame() {
   S = { B: initBoard(), turn: 'w', ply: 0, win: null, last: [], lost: { w: [], b: [] }, fx: [], rs: 0,
     on: gameCards, hand: { w: [], b: [] }, done: { w: 0, b: 0 }, walls: [], mines: [],
-    leg: { w: null, b: null }, cast: { w: 0, b: 0 }, dead: 0 }
+    leg: { w: null, b: null }, cast: { w: 0, b: 0 }, dead: 0, calm: 0 }
   sec = { w: null, b: null }; hashOf = { w: null, b: null }; revealed = false
   picks = { w: [], b: [] }
   ready = { w: false, b: false }
@@ -1574,6 +1643,11 @@ function startPlay() {
 }
 
 function send(m) { if (conn && conn.open) conn.send(m) }
+
+// отпечаток партии: после каждого хода сверяем его с другом
+const mark = () => sha256(JSON.stringify([S.B, S.turn, S.ply, S.rs, S.win, S.hand, S.leg, S.lost, S.walls, S.mines, S.done, S.cast, S.dead, S.extra, S.played, S.calm]).replace(/[^ -~]/g, '')).slice(0, 16)
+// отпечаток набора: до боя друг видит только его, а сами фигуры и легенду получает, когда готовы оба
+const seal = (secret, list, leg) => sha256(secret + JSON.stringify([list.map(x => [x.r, x.c, x.t]), leg]))
 
 // ===== проверка того, что прислал друг =====
 const isSq = x => Array.isArray(x) && x.length == 2 && x.every(n => Number.isInteger(n) && n >= 0 && n < 8)
@@ -1625,7 +1699,7 @@ function moveOk(a, col) {
   if (a.k == 'rv') {
     const t = a.pr || 'p'
     if (!REV.includes(t) || !S.lost[col].find(x => x.t == t)) return false
-  } else if (a.pr != null && !promoList(S, col, a.t).includes(a.pr)) return false
+  } else if (a.pr != null ? !promoList(S, col, a.t).includes(a.pr) : a.k == 'm' && pawnish(p) && a.t[0] == lastRow(col) && stuckPawn(a)) return false
   return true
 }
 
@@ -1639,7 +1713,7 @@ function rhex() {
 function reveal() {
   if (ready.w && ready.b && !revealed) {
     revealed = true
-    send({ type: 'seed', secret: sec[me] })
+    send({ type: 'seed', secret: sec[me], picks: picks[me], leg: legPick[me] })
     tryStart()
   }
   if (phase == 'setup') render() // ждём секрет друга: старые кнопки убираем сразу
@@ -1660,40 +1734,53 @@ function cheat() {
 function onMsg(m) {
   try {
     const opp = other(me)
-    if (!m) return
+    if (!m || gone) return
+    alive()
+    if (m.type == 'ping') return
+    if (m.type == 'busy') return stop('busy')
+    if (m.type == 'bye') return phase == 'connect' ? lost() : stop('bye')
+    if (m.type == 'sync') return stop('sync')
+    if (m.type == 'hello') {
+      if (m.ver !== VER) return stop('ver')
+      if (phase != 'connect') return
+      if (mode == 'guest') gameCards = m.cards === true // режим игры задаёт создатель
+      return newGame()
+    }
+    if (phase == 'connect') return stop('ver') // старая версия здороваться не умеет
+    if (m.type == 'resign' && phase == 'play' && !S.win) return finish(me, 'resign')
+    if (['act', 'card', 'leg'].includes(m.type) && phase == 'play' && S.win) return // разминулись: партия уже кончилась
     if (m.type == 'ban' && phase == 'ban' && !ban[me]) {
       if (!isPiece(m.t)) return cheat()
       ban[me] = m.t
       endBan()
     }
     if (m.type == 'ready' && phase == 'setup' && !ready[opp]) {
-      if (!picksOk(m.picks, opp) || typeof m.commit != 'string' || m.commit.length != 64) return cheat()
-      if (S.on && (typeof m.leg != 'string' || !LEG.hasOwnProperty(m.leg))) return cheat()
-      legPick[opp] = S.on ? m.leg : null
-      picks[opp] = m.picks.map(x => ({ r: x.r, c: x.c, t: x.t })); ready[opp] = true
+      if (typeof m.commit != 'string' || m.commit.length != 64) return cheat()
+      ready[opp] = true
       hashOf[opp] = m.commit
       reveal()
     }
     if (m.type == 'seed' && phase == 'setup' && ready[opp] && !sec[opp]) {
-      if (typeof m.secret != 'string' || m.secret.length != 32 || sha256(m.secret) != hashOf[opp]) return cheat()
+      if (typeof m.secret != 'string' || m.secret.length != 32 || !picksOk(m.picks, opp)) return cheat()
+      if (S.on ? typeof m.leg != 'string' || !LEG.hasOwnProperty(m.leg) : m.leg !== null) return cheat()
+      if (seal(m.secret, m.picks, m.leg) != hashOf[opp]) return cheat()
+      picks[opp] = m.picks.map(x => ({ r: x.r, c: x.c, t: x.t })); legPick[opp] = m.leg
       sec[opp] = m.secret
       tryStart()
-    }
-    if (m.type == 'opts' && mode == 'guest' && phase == 'ban') { // режим игры задаёт создатель
-      gameCards = S.on = m.cards === true
-      render()
     }
     if (m.type == 'leg' && phase == 'play') {
       if (!legendOk(S, opp, m.a)) return cheat()
       endSpin(); endLegend(); endCast()
       warn = ''
       runLegend(opp, { id: m.a.id, t: m.a.t, t2: m.a.id == 'frost' ? m.a.t2 : undefined })
+      same(m)
     }
     if (m.type == 'card' && phase == 'play') {
       endSpin(); endLegend()
       if (!cardOk(S, opp, m.a)) return cheat()
       warn = ''
-      runCard(opp, { id: m.a.id, t: m.a.t, t2: m.a.t2 })
+      runCard(opp, { id: m.a.id, t: m.a.t, t2: CARDS[m.a.id].two ? m.a.t2 : undefined })
+      same(m)
     }
     if (m.type == 'act' && phase == 'play') {
       const a = m.a
@@ -1705,31 +1792,72 @@ function onMsg(m) {
       view = null // противник походил - возвращаемся к текущей позиции
       sel = null; opts = []
       present(S.fx.splice(0))
+      same(m)
     }
     if (m.type == 'new' && phase == 'play' && S.win) newGame() // посреди партии сбросить нельзя
   } catch (e) { cheat() }
 }
 
 // ===== онлайн (PeerJS) =====
+// почему партия оборвалась: [в строке состояния, пояснение]
+const GONE = {
+  lost: ['Друг отключился 😢', 'Партию продолжить нельзя.'],
+  bye: ['Друг вышел из игры 😢', 'Партию продолжить нельзя.'],
+  ver: ['У вас разные версии игры', 'Обновите страницу оба и создайте игру заново.'],
+  sync: ['Доски разошлись', 'Партию продолжить нельзя. Обновите страницу оба и начните заново.'],
+  busy: ['Эта игра уже идёт', 'Попроси друга создать новую.'],
+  time: ['Не удалось подключиться 😢', 'Проверь код и что друг не закрыл игру.'],
+}
+function stop(why) { // дальше играть нельзя
+  if (gone) return
+  gone = why
+  sel = null; opts = []; chain = null; card = cardFrom = null; lg = null; view = null
+  cancelSpin(); castDone = null; endCast()
+  closeAsk(); document.getElementById('quiet').style.display = 'none'
+  render()
+}
+function same(m) { // после хода друга доски должны совпасть
+  if (m.h === mark()) return
+  send({ type: 'sync' })
+  stop('sync')
+}
+
+// раз в 4 секунды шлём «я тут»; если друг молчит, предупреждаем, но партию не обрываем: он мог свернуть игру
+const QUIET = 15000
+let heard = 0, ticked = 0
+function alive() { heard = Date.now(); document.getElementById('quiet').style.display = 'none' }
+setInterval(() => {
+  const now = Date.now()
+  if (now - ticked > 9000) heard = now // мы сами спали: друг не виноват
+  ticked = now
+  if (mode == 'local' || !conn || gone || !['ban', 'setup', 'play'].includes(phase)) return
+  send({ type: 'ping' })
+  if (now - heard > QUIET) document.getElementById('quiet').style.display = 'block'
+}, 4000)
+window.addEventListener('pagehide', () => { if (phase != 'menu') send({ type: 'bye' }) })
+window.addEventListener('beforeunload', e => { if (['ban', 'setup', 'play'].includes(phase) && !gone && !(S && S.win)) { e.preventDefault(); e.returnValue = '' } })
+
 function toMenu() {
   const p = peer
+  send({ type: 'bye' })
+  document.getElementById('quiet').style.display = 'none'
   peer = null; conn = null; mode = null; myCode = ''; phase = 'menu'
   gone = false; sel = null; opts = []; chain = null; abil = null; pend = null; view = null; warn = ''
   clearTimeout(flipT); cancelSpin(); card = cardFrom = null; showHand = false; castDone = null; endCast()
   document.getElementById('promo').style.display = 'none'
-  if (p) p.destroy()
+  if (p) setTimeout(() => p.destroy(), 300) // даём «пока» дойти до друга
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   render()
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && peer && !peer.destroyed && peer.disconnected) peer.reconnect()
+  if (!document.hidden && mode == 'host' && peer && !peer.destroyed && peer.disconnected) peer.reconnect()
 })
 
 function bind() {
   const c0 = conn
   // события старого, уже заменённого соединения игнорируем
-  c0.on('open', () => { if (conn !== c0) return; newGame(); if (mode == 'host') send({ type: 'opts', cards: gameCards }) })
+  c0.on('open', () => { if (conn !== c0) return; alive(); send({ type: 'hello', ver: VER, cards: gameCards }) }) // партия начнётся, когда поздоровается друг
   c0.on('data', m => { if (conn === c0) onMsg(m) })
   c0.on('close', () => { if (conn === c0) lost() })
   c0.on('error', () => { if (conn === c0) lost() })
@@ -1737,34 +1865,47 @@ function bind() {
 
 function lost() {
   if (mode == 'host' && phase == 'connect') conn = null // игра не началась: ждём заново
-  else gone = true
+  else return stop('lost')
   render()
 }
+
+const ERR = { 'peer-unavailable': 'Игра с таким кодом не найдена', network: 'Нет связи с сервером', 'server-error': 'Сервер не отвечает', 'browser-incompatible': 'Этот браузер не умеет играть по сети' }
+// во время партии сервер уже не нужен, поэтому его ошибки не показываем
+const peerErr = (p, e) => { if (peer === p && phase == 'connect' && !gone) status(ERR[e.type] || 'Ошибка: ' + e.type) }
 
 function host() {
   mode = 'host'; me = 'w'; phase = 'connect'; gone = false; gameCards = wantCards
-  peer = new Peer()
-  peer.on('open', id => { myCode = id; render() })
-  const p0 = peer
-  p0.on('disconnected', () => { if (!p0.destroyed) p0.reconnect() })
-  peer.on('connection', c => {
+  const p = peer = new Peer()
+  let wait = 1000
+  p.on('open', id => { if (peer !== p) return; wait = 1000; myCode = id; if (phase == 'connect') render() })
+  p.on('disconnected', () => { // пробуем снова всё реже, а закрытую комнату не трогаем
+    if (peer !== p) return
+    setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect() }, wait)
+    wait = Math.min(wait * 2, 15000)
+  })
+  p.on('connection', c => {
     // занято, только если игра уже идёт: зависшее соединение заменяем новым
-    if (phase != 'connect' || (conn && conn.open)) { c.close(); return }
+    if (peer !== p || phase != 'connect' || (conn && conn.open)) {
+      c.on('open', () => { c.send({ type: 'busy' }); setTimeout(() => c.close(), 1000) })
+      return
+    }
     if (conn) conn.close()
     conn = c; bind()
   })
-  peer.on('error', e => status('Ошибка: ' + e.type))
+  p.on('error', e => peerErr(p, e))
   render()
 }
 
+let JOIN_WAIT = 25000
 function join(id) {
   id = id.trim().split('#').pop() // можно вставить и всю ссылку
   if (!id) return
   mode = 'guest'; me = 'b'; phase = 'connect'; gone = false; gameCards = false
-  peer = new Peer()
+  const p = peer = new Peer()
   // open приходит и после переподключения к серверу: второй раз не подключаемся
-  peer.on('open', () => { if (conn) return; conn = peer.connect(id, { reliable: true }); bind() })
-  peer.on('error', e => status('Ошибка: ' + e.type))
+  p.on('open', () => { if (peer !== p || conn) return; conn = p.connect(id, { reliable: true }); bind() })
+  p.on('error', e => peerErr(p, e))
+  setTimeout(() => { if (peer === p && phase == 'connect') stop('time') }, JOIN_WAIT)
   render()
 }
 
@@ -1831,10 +1972,18 @@ function doMove(o) {
   // пешка дошла до конца (если взятие не превратило её во что-то другое)
   const last = p.c == 'w' ? 0 : 7
   const stillPawn = pawnish(p) && !(p.t == 'evo' && tg)
-  const blocked = tg && (tg.hp > 1 || tg.t == 'kami')
+  const blocked = tg && (tg.hp > 1 || (tg.t == 'kami' && !stuckPawn(a))) // взрыв камикадзе пешка переживёт только со щитом или дымкой
   if (o.k == 'm' && stillPawn && !blocked && o.to[0] == last) return askPromo(a)
 
   commit(a)
+}
+
+// останется ли после этого хода пешка на последней линии (без превращения она бы там застряла)
+function stuckPawn(a) {
+  const T = JSON.parse(JSON.stringify(S)), col = S.turn
+  apply(T, { f: a.f, t: a.t, k: a.k }, true)
+  const q = T.B[a.t[0]][a.t[1]]
+  return !!q && q.c == col && pawnish(q) && a.t[0] == lastRow(col)
 }
 
 // куда берсерк может продолжить цепочку
@@ -1866,18 +2015,16 @@ function askPick(a, list, title) {
   const box = document.getElementById('promoBtns')
   box.innerHTML = ''
   for (const t of list) {
-    const b = document.createElement('button')
-    b.innerHTML = icon(t, col) + ' ' + (STDN[t] || CUST[t].n)
-    b.onclick = () => { document.getElementById('promo').style.display = 'none'; a.pr = t; commit(a) }
-    box.appendChild(b)
+    addBtn(box, icon(t, col) + ' ' + (STDN[t] || CUST[t].n), '', () => { closeAsk(); a.pr = t; commit(a) })
   }
+  addBtn(box, '← Отмена', 'no', closeAsk)
   document.getElementById('promo').style.display = 'flex'
 }
 
 function commit(a) {
   apply(S, a)
   snap()
-  if (mode != 'local') send({ type: 'act', a: a })
+  if (mode != 'local') send({ type: 'act', a: a, h: mark() })
   sel = null; opts = []; chain = null; abil = null; peek = false; showHand = false; card = cardFrom = null; lg = null
   // на одном устройстве поворачиваем доску к тому, чей ход
   present(S.fx.splice(0), () => {
@@ -1916,10 +2063,10 @@ function present(fx, after) {
   wheel.style.transform = 'rotate(' + deg + 'deg)'
   Snd.wheel(SPIN_MS)
   spinT = setTimeout(() => {
-    Snd.wheelEnd(e.win)
+    Snd.wheelEnd(e.win && !e.save)
     const res = el.querySelector('.res')
-    res.className = 'res ' + (e.win ? 'bad' : 'good')
-    res.textContent = e.win ? '💀 ' + name + ': исчезает!' : '⚔️ Шут повержен!'
+    res.className = 'res ' + (e.win && !e.save ? 'bad' : 'good')
+    res.textContent = e.save ? '🛡️ ' + name + ': щит спас!' : e.win ? '💀 ' + name + ': исчезает!' : '⚔️ Шут повержен!'
     spinT = setTimeout(endSpin, SPIN_HOLD)
   }, SPIN_MS)
 }
@@ -2008,8 +2155,8 @@ function setReady() {
     return
   }
   sec[me] = rhex()
-  hashOf[me] = sha256(sec[me])
-  send({ type: 'ready', picks: picks[me], leg: legPick[me], commit: hashOf[me] })
+  hashOf[me] = seal(sec[me], picks[me], legPick[me])
+  send({ type: 'ready', commit: hashOf[me] })
   reveal()
 }
 
@@ -2148,12 +2295,12 @@ function doLegend() {
   if (!lg || !canSummonNow()) return
   const a = legAct(), col = S.turn
   if (!legendOk(S, col, a)) return
-  if (mode != 'local') send({ type: 'leg', a: a })
   runLegend(col, a)
 }
 // общая часть для своей легенды и легенды друга
 function runLegend(col, a) {
   playLegend(S, col, a)
+  if (mode != 'local' && col == me) send({ type: 'leg', a: a, h: mark() })
   snap()
   sel = null; opts = []; abil = null; card = cardFrom = null; lg = null; view = null; peek = false; showHand = false
   hold = { fx: S.fx.splice(0), shown: false }
@@ -2194,6 +2341,8 @@ function chooseCard(id) {
   card = card == id ? null : id; lg = null
   cardFrom = null; sel = null; opts = []; abil = null
   render()
+  const r = document.getElementById('bwrap').getBoundingClientRect() // на телефоне доска могла уехать вверх
+  if (card && !INSTANT.includes(card) && (r.top < 0 || r.bottom > window.innerHeight)) document.getElementById('bwrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' })
 }
 
 // клик по доске с выбранной картой; false - это был обычный клик
@@ -2207,7 +2356,6 @@ function cardClick(r, c) {
 
 function doCard(a) {
   if (!canPlayNow() || !cardOk(S, S.turn, a)) return
-  if (mode != 'local') send({ type: 'card', a: a })
   runCard(S.turn, a)
 }
 
@@ -2215,6 +2363,7 @@ function doCard(a) {
 function runCard(col, a) {
   const ply = S.ply
   playCard(S, col, a)
+  if (mode != 'local' && col == me) send({ type: 'card', a: a, h: mark() })
   const fx = S.fx.splice(0)
   if (S.ply != ply) snap() // после карты ход перешёл (ходить было нечем)
   else hist[hist.length - 1] = shot()
@@ -2885,6 +3034,24 @@ function openRules() {
 }
 // сводка обновлений: новое обновление добавляй в начало списка
 const NEWS = [
+  { date: '27 декабря 2026', parts: [
+    ['🆕 Новое', [
+      'Кнопки «Сдаться» и «В меню»',
+      '🤝 Ничья: если ходить больше некому, остались одни короли или 50 ходов ничего не меняется',
+      '🛡 Щит спасает от рулетки шута',
+      'Выбор фигуры при превращении пешки можно отменить',
+    ]],
+    ['🌐 Игра по сети', [
+      'Видно, что друг вышел или не отвечает',
+      'Набор и легенда уходят другу, только когда готовы оба',
+      'Игра предупредит, если у вас разные версии',
+    ]],
+    ['🛠 Исправления', [
+      'Пешка со щитом больше не застревает на последней линии, а щит остаётся после превращения',
+      'Скрытого паразита больше не выдаёт кнопка «Укусить»',
+      'На телефоне карты ближе к доске',
+    ]],
+  ] },
   { date: '26 декабря 2026 (второе)', parts: [
     ['⭐ Легенды', [
       '5 персонажей: ' + Object.values(LEG).map(x => x.n).join(', '),
@@ -3095,14 +3262,14 @@ function renderPanel() {
       status('Подключаемся к другу...')
       h = '<p class="small">Ты играешь чёрными</p>'
     }
-    if (gone) status('Не удалось подключиться 😢')
+    if (gone) { status(GONE[gone][0]); h = '<p class="small">' + GONE[gone][1] + '</p>' }
     M.innerHTML = h + '<button class="ghost" onclick="toMenu()">← Назад</button>'
     return
   }
 
   if (gone) {
-    status('Друг отключился 😢')
-    P.innerHTML = '<div class="box"><p>Партию продолжить нельзя.</p><button onclick="toMenu()">← В меню</button></div>'
+    status(GONE[gone][0])
+    P.innerHTML = '<div class="box"><p>' + GONE[gone][1] + '</p><button onclick="toMenu()">← В меню</button></div>'
     return
   }
 
@@ -3115,7 +3282,7 @@ function renderPanel() {
   if (phase == 'ban') {
     if (mode != 'local' && ban[other(me)]) {
       status('Ждём бан друга...')
-      P.innerHTML = '<div class="box">' + warnHtml + 'Ты запретил сопернику: <b>' + CUST[ban[other(me)]].n + '</b></div>'
+      P.innerHTML = '<div class="box">' + warnHtml + 'Ты запретил сопернику: <b>' + CUST[ban[other(me)]].n + '</b></div>' + exitHtml()
       return
     }
     status(who + 'запрети сопернику фигуру')
@@ -3124,20 +3291,20 @@ function renderPanel() {
     else h += 'Выбери одну фигуру, которую соперник не сможет взять.'
     h += '<div class="grid">'
     for (const t in CUST) h += pieceBtn(t, 'pickBan', false, pend == t ? 'on' : '')
-    P.innerHTML = h + '</div></div>'
+    P.innerHTML = h + '</div></div>' + exitHtml()
     return
   }
 
   if (phase == 'setup') {
     if (ready[setupColor]) {
       status('Ждём, пока друг выберет...')
-      P.innerHTML = '<div class="box">' + warnHtml + 'Ты готов. Твой выбор друг увидит, когда игра начнётся.</div>'
+      P.innerHTML = '<div class="box">' + warnHtml + 'Ты готов. Твой выбор друг увидит, когда игра начнётся.</div>' + exitHtml()
       return
     }
     status(who + 'набери фигуры')
     const mine = picks[setupColor], left = BUDGET - spent(mine), no = ban[setupColor]
     let h = '<div class="box">' + warnHtml
-    if (S.on && legStep) { P.innerHTML = h + legPanel(who) + '</div>'; return }
+    if (S.on && legStep) { P.innerHTML = h + legPanel(who) + '</div>' + exitHtml(); return }
     if (pend) h += about(pend) + '<p class="todo"><b>Теперь нажми на подсвеченную фигуру</b></p>'
     h += '<p><b>Очки: осталось ' + left + ' из ' + BUDGET + '</b></p><div class="pts">' +
       [0, 1, 2, 3, 4].map(i => '<i class="' + (i * 2 < BUDGET - left ? 'f' : '') + '"></i>').join('') + '</div>' +
@@ -3155,7 +3322,7 @@ function renderPanel() {
     h += '</div>'
     h += '<p class="small">Пешки (ево, камикадзе, паразит, шут) ставятся вместо любой фигуры, остальные только вместо коня, слона, ладьи или ферзя. Паладин ещё и на короля.</p>'
     if (mode == 'local' && setupColor == 'w') h += '<p class="small">После «Готов» передай устройство чёрным</p>'
-    P.innerHTML = h + '</div>'
+    P.innerHTML = h + '</div>' + exitHtml()
     return
   }
 
@@ -3180,7 +3347,8 @@ function renderPanel() {
   // игра
   let h = '<div class="box">' + (warn ? '<p style="color:#ff6b6b">' + warn + '</p>' : '')
   if (S.win) {
-    status('🏆 ' + name[S.win] + ' победили!')
+    status(S.win == 'draw' ? '🤝 Ничья' : '🏆 ' + name[S.win] + ' победили!')
+    if (whyText()) h += '<p>' + whyText() + '</p>'
     h += '<button onclick="again()">Новая партия</button>' + (winClosed ? '<button onclick="closeWin(false)">🏆 Итог</button>' : '')
   } else {
     let t = 'Ход: ' + name[S.turn]
@@ -3188,12 +3356,13 @@ function renderPanel() {
     status(t)
     if (S.skip) h += '<p>⏭ ' + name[S.skip] + ' не могли ходить, ход пропущен</p>'
     if (S.note) h += '<p class="note">' + S.note + '</p>'
+    if (S.calm >= CALM - 20) h += '<p class="note">🤝 Скоро ничья: осталось ходов ' + Math.ceil((CALM - S.calm) / 2) + '. Её отменит взятие или ход пешкой</p>'
     if (S.swapped && (mode == 'local' || S.swapped == me)) h += '<p class="note">🔄 Бесполезная карта заменена на другую</p>'
     h += handHtml()
     if (chain) h += '<p>🪓 Берсерк в ярости! Можешь съесть ещё одного соседнего врага</p><button onclick="endChain()">Не есть</button>'
     if (sel) {
       const p = S.B[sel[0]][sel[1]]
-      if (isHidden(p)) h += '<p>Пешка</p>'
+      if (isHidden(p)) h += '<p>Пешка</p>' + (mode == 'local' ? '<p class="small">Кто это на самом деле и что умеет, видно после «Показать мои скрытые пешки»</p>' : '')
       else h += '<p>' + (STDN[p.t] ? STDN[p.t] + (p.hp > 1 ? ' со щитом' : '') : '<b>' + info(p.t).n + ':</b> ' + info(p.t).d) + '</p>'
       if (mode != 'local' && disguised(p)) h += '<p>🙈 Противник видит обычную пешку</p>'
       if (p.t == 'bers' && S.ply <= p.sl) h += '<p>💤 Спит, ходить пока не может</p>'
@@ -3206,7 +3375,8 @@ function renderPanel() {
         h += '</p>'
       }
       const kinds = []
-      for (const x of moves(S, sel[0], sel[1])) if (isAbil(x.k) && !kinds.includes(x.k)) kinds.push(x.k)
+      // у спрятанной пешки кнопку укуса не показываем: она бы её выдала
+      if (!isHidden(p)) for (const x of moves(S, sel[0], sel[1])) if (isAbil(x.k) && !kinds.includes(x.k)) kinds.push(x.k)
       const done = [] // одинаковые карты - одна кнопка
       for (const k of kinds) {
         if (k[0] == 'c') {
@@ -3222,10 +3392,12 @@ function renderPanel() {
       h += '<p><button class="' + (peek ? 'on' : '') + '" onclick="togglePeek()">👁 ' + (peek ? 'Спрятать' : 'Показать') + ' мои скрытые пешки и мины</button></p>'
     if (!chain && !sel) h += '<span class="small">Нажми на свою фигуру</span>'
   }
-  P.innerHTML = h + '</div>'
+  P.innerHTML = h + '</div>' + exitHtml()
 }
 
 // ===== экран победы =====
+const WHY = { stuck: 'Никто больше не может ходить', kings: 'Остались одни короли', calm: '50 ходов подряд без взятий и ходов пешками' }
+const whyText = () => S.why == 'resign' ? (S.win == 'w' ? 'Чёрные' : 'Белые') + ' сдались' : WHY[S.why]
 let winT = null, winClosed = false, sungWin = null
 let WIN_DELAY = 900 // сначала даём доиграть эффекту последнего хода
 
@@ -3243,9 +3415,9 @@ function updateWin() {
 function showWin() {
   winT = null
   const el = document.getElementById('win'), w = S.win
-  const lost = mode != 'local' && w != me
+  const lost = mode != 'local' && w != me && w != 'draw'
   const who = w == 'w' ? 'Белые' : 'Чёрные'
-  const title = mode == 'local' ? who + ' победили!' : (lost ? 'Ты проиграл 💀' : 'Ты победил!')
+  const draw = w == 'draw', title = draw ? 'Ничья 🤝' : mode == 'local' ? who + ' победили!' : (lost ? 'Ты проиграл 💀' : 'Ты победил!')
   el.className = lost ? 'lost' : ''
   if (sungWin !== S) { sungWin = S; lost ? Snd.lose() : Snd.win() } // один раз за партию
   el.style.fontSize = document.getElementById('board').clientWidth / 24 + 'px'
@@ -3254,10 +3426,10 @@ function showWin() {
   for (let n = 0; n < (lost ? 35 : 80); n++)
     h += '<i style="left:' + Math.random() * 100 + '%;background:' + colors[n % colors.length] +
       ';animation-duration:' + (lost ? 3 + Math.random() * 3 : 1.6 + Math.random() * 2) + 's;animation-delay:' + Math.random() * 1.5 + 's"></i>'
-  h += '<div class="kings"><div class="hero"><div class="crown">👑</div><img src="' + IMG[w + 'k'] + '"></div>' +
-    '<img class="dead" src="' + IMG[other(w) + 'k'] + '"></div>' +
-    '<h2>' + title + '</h2><p>' + (mode == 'local' ? 'Король ' + (w == 'w' ? 'чёрных' : 'белых') + ' пал' : who + ' победили') + '</p>' +
-    '<div class="btns"><button onclick="again()">Реванш</button><button onclick="closeWin(true)">Смотреть доску</button></div>'
+  h += '<div class="kings"><div class="hero"><div class="crown">👑</div><img src="' + IMG[(draw ? 'w' : w) + 'k'] + '"></div>' +
+    (draw ? '<div class="hero"><div class="crown">👑</div><img src="' + IMG.bk + '"></div>' : '<img class="dead" src="' + IMG[other(w) + 'k'] + '">') + '</div>' +
+    '<h2>' + title + '</h2><p>' + (whyText() ? whyText() : mode == 'local' ? 'Король ' + (w == 'w' ? 'чёрных' : 'белых') + ' пал' : who + ' победили') + '</p>' +
+    '<div class="btns"><button onclick="again()">Реванш</button><button onclick="closeWin(true)">Смотреть доску</button><button onclick="toMenu()">В меню</button></div>'
   el.innerHTML = h
   el.style.display = 'flex'
 }
@@ -3341,7 +3513,7 @@ function sha256(ascii) {
 }
 
 function rulesHtml() {
-  let h = '<summary>Правила</summary><p>Победа = съесть короля (шаха и мата нет, под удар ходить можно). Рокировки и взятия на проходе нет. Если ходить нечем, ход пропускается.</p>' +
+  let h = '<summary>Правила</summary><p>Победа = съесть короля (шаха и мата нет, под удар ходить можно). Рокировки и взятия на проходе нет. Если ходить нечем, ход пропускается.</p><p><b>Ничья</b> наступает сама: если никто больше не может ходить, если остались одни короли и вернуть фигуры нечем или если 50 ходов подряд никого не взяли и не ходили пешками.</p>' +
     '<p><b>Перед партией:</b> каждый запрещает сопернику 1 фигуру (превратиться в неё пешкой тоже нельзя). Потом каждый набирает необычные фигуры на ' + BUDGET + ' очков, одинаковые брать нельзя.</p>'
   for (const t in CUST) h += '<p>' + icon(t, 'w', 26) + ' <b>' + CUST[t].n + '</b> (' + cost(t) + ' очк.) - ' + CUST[t].d + '</p>'
   h += '<p class="small">Пешка (любая) на последней линии: ферзь, ладья, слон, конь или одна из 2 случайных необычных фигур. ' +
