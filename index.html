@@ -412,6 +412,14 @@
     body[data-phase=play] #nav button { min-height: 36px; padding: 6px 12px; }
     body[data-phase=play] .hs-hand { margin-top: 2px; }
   }
+  .alarm { padding: 8px 10px; border-radius: 10px; font-weight: 800; color: #fff; background: #a81f2bcc; border: 1px solid #ff7a6b; }
+  .chk { box-shadow: inset 0 0 0 4px #ff2d3d, inset 0 0 18px #ff2d3d; animation: chk .8s ease-in-out infinite alternate; }
+  .atk { box-shadow: inset 0 0 0 4px #ff8a1f; }
+  @keyframes chk { to { box-shadow: inset 0 0 0 2px #ff2d3d, inset 0 0 6px #ff2d3d; } }
+  /* четыре карты в ряд */
+  .hs-hand.full { gap: 5px; } .hs-hand.full .hs { --w: 78px; }
+  @media (min-width: 1100px) and (min-height: 501px) { .hs-hand.full .hs { --w: 90px; } }
+  @media (max-width: 700px) { .hs-hand.full .hs { --w: min(100px, calc((100vw - 52px) / 4)); } }
   /* ===== легенды ===== */
   .hs-name { border-color: color-mix(in srgb, var(--r) 65%, #f2c65a); }
   .hs-drg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform: translateZ(2.2em); filter: drop-shadow(0 .2em .25em #000a); }
@@ -510,6 +518,7 @@
       <span style="background:#00c8e0"></span>заморозка
       <span style="background:#8a8a8a"></span>воскрешение
       <span style="background:#64dd17"></span>укус
+      <span style="background:#e0a100"></span>рокировка
     </div>
     <div class="box"><details id="rules"></details></div>
   </div>
@@ -946,6 +955,7 @@ function initBoard() {
   for (let c = 0; c < 8; c++) {
     B[0][c] = newPiece(back[c], 'b'); B[1][c] = newPiece('p', 'b')
     B[6][c] = newPiece('p', 'w'); B[7][c] = newPiece(back[c], 'w')
+    if ('rk'.includes(back[c])) B[0][c].cas = B[7][c].cas = 1 // ещё не ходили: можно рокироваться
   }
   return B
 }
@@ -966,7 +976,7 @@ const CARDS = {
   scout:  { n: 'Разведка', q: 0, c: '#7a55c7', d: 'Раскрывает, кто прячется под пешкой врага' },
   push:   { n: 'Толчок', q: 0, two: 1, nk: 1, c: '#2f8f86', d: 'Сдвигает врага на соседнюю пустую клетку. Короля нельзя' },
   march:  { n: 'Марш', q: 0, nk: 1, c: '#6f8f1f', d: 'Твоя пешка делает лишний шаг. На последнюю линию нельзя' },
-  scroll: { n: 'Свиток', q: 0, c: '#a5793a', d: 'Берёшь 2 карты. В руке не больше 3' },
+  scroll: { n: 'Свиток', q: 0, c: '#a5793a', d: 'Берёшь 2 карты. В руке не больше 4' },
   cure:   { n: 'Антидот', q: 1, c: '#3a8f3f', d: 'Снимает с твоей фигуры заражение и заморозку' },
   wall:   { n: 'Стена', q: 1, c: '#9c5530', d: 'Преграда на клетке на 3 хода противника' },
   mine:   { n: 'Мина', q: 1, c: '#b5332f', d: 'Скрытая ловушка на твоей половине. Королю не вредит' },
@@ -985,9 +995,9 @@ const INSTANT = ['double', 'scroll', 'pocket'] // играются кнопко�
 const LEG_TURN = 10 // с какого своего хода можно призвать
 const LEG = {
   lava:  { n: 'Владыка пламени', i: '🔥', v: 8, c: '#c2410c', s: 'Метеор сжигает врагов рядом. Потом 3 огненных шара',
-    d: 'при появлении метеор бьёт врагов на соседних клетках. Потом каждые 2 твоих хода сам бросает огненный шар в случайного врага. Не ходит, после 3 шаров выгорает' },
-  eye:   { n: 'Древнее Око', i: '👁️', v: 6, c: '#7e22ce', s: 'Луч по случайному врагу за каждые 2 погибшие фигуры, до 5',
-    d: 'при появлении бьёт лучами по случайным врагам: по одному лучу за каждые 2 погибшие фигуры (свои и чужие), максимум 5. Ходит как король' },
+    d: 'при появлении метеор бьёт врагов на соседних клетках. Потом каждые 2 твоих хода сам бросает огненный шар в случайного врага. Ходит как король, после 3 шаров выгорает' },
+  eye:   { n: 'Древнее Око', i: '👁️', v: 6, c: '#7e22ce', s: 'Луч по случайному врагу за каждые 2 погибшие фигуры, до 4',
+    d: 'при появлении бьёт лучами по случайным врагам: по одному лучу за каждые 2 погибшие фигуры (свои и чужие), максимум 4. Ходит как король' },
   frost: { n: 'Ледяной дракон', i: '❄️', v: 8, c: '#0284c7', s: 'Замораживает врагов в квадрате 3×3, где выберешь',
     d: 'при появлении замораживает врагов в квадрате 3×3, который ты выберешь. Летает через фигуры: прямо на 1-3 клетки, по диагонали на 1-2' },
   chor:  { n: 'Хор Безумия', i: '🌀', v: 6, c: '#0f766e', s: 'Случайное заклинание за каждое твоё сыгранное, до 5',
@@ -997,7 +1007,8 @@ const LEG = {
 }
 const info = t => CUST[t] || LEG[t]
 
-const HAND = 3, DRAW_EVERY = 5
+const HAND = 4 // новая карта приходит каждый свой ход
+const EYE_MAX = 4
 const wallAt = (S, r, c) => S.walls.some(w => w.r == r && w.c == c)
 const emptySq = (S, r, c) => !S.B[r][c] && !wallAt(S, r, c)
 const looksPawn = p => !p.seen && (p.t == 'p' || disguised(p))
@@ -1154,6 +1165,7 @@ function playCard(S, col, a) {
   S.played = true; S.note = null; S.swapped = null; S.skip = null
   S.cast[col]++
   castSpell(S, col, a.id, a.t, a.t2)
+  settle(S)
   if (CARDS[a.id].nk) S.noKing = true
   if (!canAct(S)) { S.skip = S.turn; passTurn(S) } // после карты ходить нечем
 }
@@ -1221,7 +1233,7 @@ function playLegend(S, col, a) {
     for (const [x, y] of legZone(id, col, a.t)) if (B[x][y] && B[x][y].c != col && B[x][y].t != 'k') damage(S, x, y)
     p.rl = S.ply + 4
   }
-  if (id == 'eye') for (let n = Math.min(5, Math.floor(S.dead / 2)); n > 0; n--) {
+  if (id == 'eye') for (let n = Math.min(EYE_MAX, Math.floor(S.dead / 2)); n > 0; n--) {
     const list = squares(S, q => q && q.c != col && q.t != 'k' && !hazy(S, q))
     if (!list.length) break
     const s = pickRnd(S, list)
@@ -1279,7 +1291,7 @@ function breakShield(q) {
 }
 
 // ===== правила =====
-// k: m - ход/взятие, wq - оборотень ферзём, sw - обмен мага, sh - выстрел, fz - заморозка, rv - воскрешение, bt - укус паразита
+// k: m - ход/взятие, wq - оборотень ферзём, sw - обмен мага, sh - выстрел, fz - заморозка, rv - воскрешение, bt - укус паразита, oo - рокировка
 function moves(S, r, c) {
   const B = S.B, p = B[r][c], res = []
   if (frozen(S, p)) return res
@@ -1315,7 +1327,14 @@ function moves(S, r, c) {
   }
 
   const t = p.t
-  if (t == 'k' || t == 'eye' || t == 'chor') jump(K)
+  if (t == 'k' || t == 'eye' || t == 'chor' || t == 'lava') jump(K)
+  if (t == 'k' && p.cas) for (const x of [0, 7]) { // рокировка: ладья на месте, между ней и королём пусто
+    const q = B[r][x], step = x ? 1 : -1
+    if (!q || q.t != 'r' || q.c != p.c || !q.cas || frozen(S, q)) continue
+    let b = c + step
+    while (b != x && free(r, b)) b += step
+    if (b == x) add(r, c + 2 * step, 'oo')
+  }
   if (t == 'q') slide(QD, 'm')
   if (t == 'r') slide(RD, 'm')
   if (t == 'b') slide(BD, 'm')
@@ -1431,7 +1450,11 @@ function attack(S, f, t) {
 // a = { f:[r,c], t:[r,c], k, ch:[[r,c],...], pr:'q' }; mid - только взятие, без конца хода (для цепочки берсерка)
 function apply(S, a, mid) {
   const B = S.B, [r, c] = a.f, [r2, c2] = a.t, p = B[r][c]
-  if (a.k == 'sw') {
+  if (a.k == 'oo') {
+    const x = c2 > c ? 7 : 0, mid = (c + c2) / 2
+    B[r2][c2] = p; B[r][mid] = B[r][x]; B[r][c] = B[r][x] = null
+    S.fx.push({ t: 'swap', s: a.t }, { t: 'swap', s: [r, mid] })
+  } else if (a.k == 'sw') {
     B[r][c] = B[r2][c2]; B[r2][c2] = p
     S.fx.push({ t: 'swap', s: a.f }, { t: 'swap', s: a.t })
   } else if (a.k == 'sh') {
@@ -1492,7 +1515,22 @@ function apply(S, a, mid) {
   finishMove(S)
 }
 
+// король или ладья ушли со своего места (ход, Телепорт, Толчок, обмен мага): рокировки больше нет
+function settle(S) {
+  S.B.forEach((row, r) => row.forEach((p, c) => { if (p && p.cas && (r != lastRow(other(p.c)) || (p.t == 'k' ? c != 4 : c != 0 && c != 7))) delete p.cas }))
+}
+
+// кто следующим ходом может съесть короля col; карты вражеского картёжника скрыты, поэтому их не учитываем
+function threats(S, col) {
+  const T = Object.assign({}, S, { ply: S.ply + 1, turn: other(col), noKing: false, walls: S.walls.filter(w => S.ply + 1 <= w.end) })
+  return squares(T, (p, r, c) => p && p.c != col && !(p.inf != null && T.ply > p.inf) && moves(T, r, c).some(o => {
+    const q = T.B[o.to[0]][o.to[1]]
+    return q && q.t == 'k' && q.c == col && !['fz', 'bt'].includes(o.k) && o.k[0] != 'c'
+  }))
+}
+
 function finishMove(S) {
+  settle(S)
   S.skip = null; S.note = null; S.swapped = null
   if (S.extra > 0 && !S.win) { S.extra--; if (canAct(S)) return } // двойной ход: тот же игрок ходит ещё раз
   passTurn(S)
@@ -1522,7 +1560,7 @@ function drawWhy(S) {
 function endTurn(S) {
   const B = S.B
   if (S.on && !S.win) lavaFire(S)
-  if (S.on && ++S.done[S.turn] % DRAW_EVERY == 0) drawCard(S, S.turn)
+  if (S.on) { S.done[S.turn]++; drawCard(S, S.turn) }
   S.played = false; S.noKing = false; S.extra = 0
   S.ply++; S.calm++
   S.turn = other(S.turn)
@@ -1627,7 +1665,7 @@ function newGame() {
 }
 
 // паладин на месте короля - это король со щитом
-const place = (old, t, c) => old.t == 'k' ? { t: 'k', c: c, hp: 2 } : newPiece(t, c)
+const place = (old, t, c) => old.t == 'k' ? { t: 'k', c: c, hp: 2, cas: 1 } : newPiece(t, c)
 
 function startPlay() {
   for (const col of ['w', 'b'])
@@ -2169,6 +2207,7 @@ function again() {
 // ===== карты: интерфейс =====
 let wantCards = false, gameCards = false // галочка в меню и режим текущей игры
 let legPick = { w: null, b: null }, legStep = false // кого выбрали и идёт ли сейчас выбор легенды
+let info4 = null // про какую карту показать описание, если сыграть её сейчас нельзя
 let card = null, cardFrom = null, showHand = false, castT = null, castDone = null
 
 // рисунки на картах (viewBox 100x100)
@@ -2223,20 +2262,21 @@ function handHtml() {
   if (!S.on) return ''
   const col = handColor(), list = S.hand[col], hidden = mode == 'local' && !showHand
   const active = canPlayNow()
-  let h = '<div class="hs-hand">' + list.map(id => {
+  let h = '<div class="hs-hand' + (list.length > 3 ? ' full' : '') + '">' + list.map(id => {
     if (hidden) return backHtml()
     const useful = active && (INSTANT.includes(id) || cardTargets(S, col, id).length > 0)
     return cardHtml(id, useful ? 'live' + (card == id ? ' picked' : '') : 'off')
   }).join('') + '</div>'
   if (mode == 'local' && (list.length || S.leg[col])) h += '<div class="hs-row"><button onclick="toggleHand()">' + (showHand ? '🙈 Спрятать карты' : '🎴 Показать мои карты') + '</button></div>'
+  const about = card || (list.includes(info4) && !hidden ? info4 : null)
+  if (about) h += '<p class="hs-tip"><b>' + CARDS[about].n + ':</b> ' + CARDS[about].d + (card ? '' : '. Сейчас сыграть нельзя') + '</p>'
   if (INSTANT.includes(card)) h += '<div class="hs-row"><button class="on" onclick="doCard({ id: card })">✨ Сыграть «' + CARDS[card].n + '»</button></div>'
   else if (card) h += '<p class="hs-tip">' + (CARDS[card].two ? (cardFrom ? 'Теперь нажми, куда ' + (card == 'tele' ? 'перенести' : 'сдвинуть') : 'Нажми на фигуру, которую ' + (card == 'tele' ? 'перенести' : 'сдвинуть')) : 'Нажми на подсвеченную клетку') + ' · ещё раз по карте, чтобы отменить</p>'
   if (card && CARDS[card].nk && !S.noKing) h += '<p class="hs-tip">👑 После этой карты короля в этот ход брать нельзя</p>'
   if (S.extra > 0) h += '<p class="hs-tip">⚡ Двойной ход: это первый из двух</p>'
   if (S.noKing) h += '<p class="hs-tip">👑 В этот ход короля брать нельзя</p>'
-  const next = DRAW_EVERY - S.done[col] % DRAW_EVERY
-  h += '<div class="hs-info">' + (list.length >= HAND ? 'Рука полная' : 'Новая карта через ' + next + ' ход.') +
-    ' · у соперника карт: ' + S.hand[other(col)].length + (S.played && myTurn() ? ' · в этот ход карта уже сыграна' : '') + '</div>'
+  h += '<div class="hs-info">' + (list.length >= HAND ? 'Рука полная' : 'Новая карта каждый ход') +
+    (S.played && myTurn() ? ' · в этот ход карта уже сыграна' : '') + '</div>'
   return h + legendHtml(col, hidden)
 }
 
@@ -2253,7 +2293,7 @@ function legendHtml(col, hidden) {
       h += '<br><span class="small">Ещё раз по карте, чтобы отменить</span>'
     } else if (wait > 0) h += '🔒 Призвать можно с ' + LEG_TURN + '-го хода. Осталось ходов: ' + wait
     else h += live ? 'Нажми на карту, чтобы призвать вместо хода' : 'Можно призвать в свой ход, если есть пустая клетка'
-    if (id == 'eye') h += '<br><span class="small">Сейчас лучей: ' + Math.min(5, Math.floor(S.dead / 2)) + '</span>'
+    if (id == 'eye') h += '<br><span class="small">Сейчас лучей: ' + Math.min(EYE_MAX, Math.floor(S.dead / 2)) + '</span>'
     if (id == 'chor') h += '<br><span class="small">Сейчас заклинаний: ' + Math.min(5, S.cast[col]) + '</span>'
     h += '</div></div>'
     if (lg && live && legendOk(S, col, legAct())) h += '<div class="hs-row"><button class="on lg-go" onclick="doLegend()">✨ Призвать!</button></div>'
@@ -2338,7 +2378,7 @@ function toggleHand() { showHand = !showHand; card = cardFrom = null; lg = null;
 
 function chooseCard(id) {
   if (phase != 'play' || !canPlayNow() || !S.hand[handColor()].includes(id)) return
-  card = card == id ? null : id; lg = null
+  card = card == id ? null : id; lg = null; info4 = null
   cardFrom = null; sel = null; opts = []; abil = null
   render()
   const r = document.getElementById('bwrap').getBoundingClientRect() // на телефоне доска могла уехать вверх
@@ -2415,6 +2455,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('#epic')) return endLegend()
   if (e.target.closest('#legs')) return openLegends()
   const el = e.target.closest('#panel .hs.live')
+  const off = e.target.closest('#panel .hs.off[data-card]')
+  if (off) { info4 = info4 == off.dataset.card ? null : off.dataset.card; card = cardFrom = null; return render() }
   if (el) el.dataset.leg ? chooseLeg(el.dataset.leg) : chooseCard(el.dataset.card)
 })
 
@@ -2623,6 +2665,7 @@ const Snd = (() => {
     wheelEnd: safe(bad => bad ? notes([311, 262, 208, 156], .13, { type: 'sawtooth', lp: 900, g: .16 }) : notes([523, 659, 784], .09, { g: .2 })),
     win: safe(() => { notes([523, 659, 784, 1047, 784, 1047], .14, { d: .7, g: .12 }); for (const f of [262, 330, 392, 523]) tone({ t: .84, f: f, d: 1.8, type: 'triangle', g: .13 }) }),
     lose: safe(() => { notes([392, 370, 330, 262], .28, { d: .9, g: .1 }); tone({ t: 1.1, f: 65, f2: 41, d: 1.8, type: 'triangle', g: .2 }) }),
+    check: safe(() => notes([880, 659, 880], .1, { d: .25, g: .16 })),
     hush: (name, sec) => { try { hush(name, sec) } catch (e) {} },
   }
 })()
@@ -3034,6 +3077,18 @@ function openRules() {
 }
 // сводка обновлений: новое обновление добавляй в начало списка
 const NEWS = [
+  { date: '27 декабря 2026 (второе)', parts: [
+    ['🆕 Новое', [
+      '⚠️ Предупреждение, когда король под ударом',
+      '🏰 Рокировка',
+    ]],
+    ['🎴 Карты', [
+      'Новая карта приходит каждый ход, в руке до 4 карт',
+      'Больше не видно, сколько карт у соперника',
+      'Нажми на любую свою карту, чтобы прочитать описание крупно',
+    ]],
+    ['⚖️ Баланс', ['🔥 Владыка пламени теперь ходит как король', '👁️ Древнее Око бьёт до 4 раз, а не до 5']],
+  ] },
   { date: '27 декабря 2026', parts: [
     ['🆕 Новое', [
       'Кнопки «Сдаться» и «В меню»',
@@ -3124,8 +3179,9 @@ function pieceHtml(p, ply) {
   return h
 }
 
-const COL = { bt: '#64dd17', m: '#2e9e3e', x: '#d22', wq: '#9b3dd6', sw: '#1e7be0', sh: '#ff8c00', fz: '#00c8e0', rv: '#8a8a8a' }
+const COL = { oo: '#e0a100', bt: '#64dd17', m: '#2e9e3e', x: '#d22', wq: '#9b3dd6', sw: '#1e7be0', sh: '#ff8c00', fz: '#00c8e0', rv: '#8a8a8a' }
 
+let danger = [], warned = '' // кто угрожает королю и на каком ходу уже прозвучал сигнал
 function render() {
   const el = document.getElementById('board')
   el.innerHTML = ''
@@ -3140,6 +3196,7 @@ function render() {
     for (const x of picks[setupColor]) B[x.r][x.c] = place(B[x.r][x.c], x.t, setupColor)
   }
   const ct = chain ? chainTargets() : []
+  danger = phase == 'play' && view == null && !S.win && !gone && !spin && !hold && !chain && myTurn() && (mode != 'local' || side == S.turn) ? threats(S, S.turn) : []
   const cardList = card && phase == 'play' && view == null ? cardTargets(S, S.turn, card, cardFrom) : []
   const lgSq = lg && phase == 'play' && view == null ? legTargets() : [], lgZone = lgSq.length && lg.t ? legZone(S.leg[S.turn], S.turn, lg.t, lg.t2) : []
   if (chain) { // первое взятие уже сделано: показываем берсерка на новой клетке
@@ -3176,6 +3233,8 @@ function render() {
 
     if (lgSq.some(x => x[0] == r && x[1] == c)) { d.style.setProperty('--c', LEG[S.leg[S.turn]].c); d.classList.add(p ? 'ring' : 'dot') }
     if (lgZone.some(x => x[0] == r && x[1] == c)) { d.style.setProperty('--z', LEG[S.leg[S.turn]].c); d.classList.add('zone') }
+    if (danger.length && p && p.t == 'k' && p.c == S.turn) d.classList.add('chk')
+    if (danger.some(x => x[0] == r && x[1] == c)) d.classList.add('atk')
     if (cardList.some(x => x[0] == r && x[1] == c)) { d.style.setProperty('--c', CARDS[card].c); d.classList.add(p ? 'ring' : 'dot') }
     if (cardFrom && cardFrom[0] == r && cardFrom[1] == c) d.classList.add('sel')
 
@@ -3354,6 +3413,12 @@ function renderPanel() {
     let t = 'Ход: ' + name[S.turn]
     if (mode != 'local') t += S.turn == me ? ' (ты)' : ' (друг)'
     status(t)
+    if (danger.length) {
+      const k = S.B.flat().find(p => p && p.t == 'k' && p.c == S.turn)
+      h += '<p class="alarm">⚠️ ' + (mode == 'local' ? (S.turn == 'w' ? 'Белый' : 'Чёрный') + ' король' : 'Твой король') + ' под ударом!' + (k && k.hp > 1 ? ' Щит выдержит один удар' : ' Спасай его') + '</p>'
+      const key = S.ply + '|' + S.rs
+      if (warned != key) { warned = key; Snd.check() }
+    }
     if (S.skip) h += '<p>⏭ ' + name[S.skip] + ' не могли ходить, ход пропущен</p>'
     if (S.note) h += '<p class="note">' + S.note + '</p>'
     if (S.calm >= CALM - 20) h += '<p class="note">🤝 Скоро ничья: осталось ходов ' + Math.ceil((CALM - S.calm) / 2) + '. Её отменит взятие или ход пешкой</p>'
@@ -3513,12 +3578,12 @@ function sha256(ascii) {
 }
 
 function rulesHtml() {
-  let h = '<summary>Правила</summary><p>Победа = съесть короля (шаха и мата нет, под удар ходить можно). Рокировки и взятия на проходе нет. Если ходить нечем, ход пропускается.</p><p><b>Ничья</b> наступает сама: если никто больше не может ходить, если остались одни короли и вернуть фигуры нечем или если 50 ходов подряд никого не взяли и не ходили пешками.</p>' +
+  let h = '<summary>Правила</summary><p>Победа = съесть короля (шаха и мата нет, под удар ходить можно). Взятия на проходе нет. Если ходить нечем, ход пропускается.</p><p><b>Рокировка:</b> если король и обычная ладья ещё не ходили и между ними пусто, король шагает на 2 клетки к ладье, а она встаёт с другой стороны. Под ударом рокироваться тоже можно.</p><p><b>Король под ударом:</b> в свой ход увидишь предупреждение, а король и те, кто ему угрожает, подсветятся. Карты вражеского картёжника скрыты, про них игра не предупредит.</p><p><b>Ничья</b> наступает сама: если никто больше не может ходить, если остались одни короли и вернуть фигуры нечем или если 50 ходов подряд никого не взяли и не ходили пешками.</p>' +
     '<p><b>Перед партией:</b> каждый запрещает сопернику 1 фигуру (превратиться в неё пешкой тоже нельзя). Потом каждый набирает необычные фигуры на ' + BUDGET + ' очков, одинаковые брать нельзя.</p>'
   for (const t in CUST) h += '<p>' + icon(t, 'w', 26) + ' <b>' + CUST[t].n + '</b> (' + cost(t) + ' очк.) - ' + CUST[t].d + '</p>'
   h += '<p class="small">Пешка (любая) на последней линии: ферзь, ладья, слон, конь или одна из 2 случайных необычных фигур. ' +
     'Взрыв камикадзе тоже ломает щит паладина и может подорвать другую камикадзе.</p>'
-  h += '<p><b>🎴 Карты</b> (включаются галочкой в меню). В начале по 2 карты, потом +1 каждые ' + DRAW_EVERY + ' своих ходов, в руке не больше ' + HAND +
+  h += '<p><b>🎴 Карты</b> (включаются галочкой в меню). В начале по 2 карты, потом +1 каждый свой ход, в руке не больше ' + HAND +
     '. За ход можно сыграть одну карту, а потом сделать обычный ход. Бесполезные карты не выпадают, а ставшие бесполезными заменяются. Чем реже карта, тем реже она выпадает. После карт с короной 👑 в этот ход нельзя брать короля.</p>'
   for (let q = 0; q < 3; q++) {
     h += '<p><b style="color:' + RAR[q].c + '">◆ ' + RAR[q].n + '</b></p>'
